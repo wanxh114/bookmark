@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="shuxiang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>书签导航 · 文献资料</title>
+<style>
+/* ============================================================
+   配色：六套主题，纸面 / 墨色 / 朱砂三组关系保持一致
+   ============================================================ */
+html[data-theme="shuxiang"]{
+  --paper:#f6eeda; --paper2:#f1e4c8; --panel:#fffdf7; --panel2:#f7efdd;
+  --line:#ddcdaa; --line2:#e8dcc0;
+  --ink:#3a3025; --ink2:#4a3b2b; --soft:#6b5c48; --mute:#9a8a72; --strong:#241a10;
+  --accent:#9b3b28; --accent2:#6e2a1d; --on-accent:#fdf7ea; --num:#a8693c;
+  --hover:#f2e7cf; --hover2:#efe2c6; --shadow:rgba(90,72,48,.10);
+}
+html[data-theme="sujian"]{
+  --paper:#f9f8f4; --paper2:#f1f0e9; --panel:#ffffff; --panel2:#f5f4ef;
+  --line:#dcdad2; --line2:#e7e5dd;
+  --ink:#2e2c28; --ink2:#3c3a34; --soft:#5f5c54; --mute:#908c82; --strong:#1f1d19;
+  --accent:#7b5a3a; --accent2:#5f452b; --on-accent:#fffdf8; --num:#8a6a44;
+  --hover:#efeee7; --hover2:#ebe9e2; --shadow:rgba(40,36,28,.08);
+}
+html[data-theme="moye"]{
+  color-scheme:dark;
+  --paper:#17150f; --paper2:#1f1b14; --panel:#221e17; --panel2:#2a251c;
+  --line:#423a2c; --line2:#352e23;
+  --ink:#ece3cf; --ink2:#ded3ba; --soft:#b6a88d; --mute:#8a7d66; --strong:#f7efdd;
+  --accent:#d08a5f; --accent2:#b06a41; --on-accent:#1b1710; --num:#c9a878;
+  --hover:#322b20; --hover2:#2b2519; --shadow:rgba(0,0,0,.45);
+}
+html[data-theme="qinglan"]{
+  --paper:#eef3f8; --paper2:#e3ebf3; --panel:#fbfdff; --panel2:#eaf1f8;
+  --line:#c5d6e6; --line2:#d6e2ee;
+  --ink:#1e2b36; --ink2:#2a3844; --soft:#556575; --mute:#8093a1; --strong:#0f1922;
+  --accent:#1f5fa8; --accent2:#174a86; --on-accent:#f7fbff; --num:#3f74ad;
+  --hover:#e2ecf6; --hover2:#dae6f2; --shadow:rgba(20,40,60,.10);
+}
+html[data-theme="zhuqing"]{
+  --paper:#eef4e8; --paper2:#e4ecd9; --panel:#fbfdf8; --panel2:#ebf3e3;
+  --line:#c7d8b9; --line2:#d6e2c9;
+  --ink:#232e1d; --ink2:#2f3d27; --soft:#55694b; --mute:#7f9177; --strong:#131c0e;
+  --accent:#2f5d3a; --accent2:#24492d; --on-accent:#f8fdf4; --num:#4c7a52;
+  --hover:#e4efd9; --hover2:#dceac8; --shadow:rgba(30,50,25,.10);
+}
+html[data-theme="tangfen"]{
+  --paper:#fbf1f2; --paper2:#f6e5e8; --panel:#fffbfc; --panel2:#f9edef;
+  --line:#e8ccd1; --line2:#f0dbdf;
+  --ink:#3a2b2f; --ink2:#4a3539; --soft:#6d585d; --mute:#96828a; --strong:#241a1d;
+  --accent:#a8475c; --accent2:#8a3548; --on-accent:#fff8f9; --num:#b06274;
+  --hover:#f7e6e9; --hover2:#f2dde1; --shadow:rgba(80,30,40,.10);
+}
+
+/* ============================================================
+   基底
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink2);
+  font:13px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  display:flex; flex-direction:column; min-height:100vh;
+}
+.serif{font-family:"Songti SC",STSong,"Noto Serif SC","Source Han Serif SC",SimSun,serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+::selection{background:var(--accent);color:var(--on-accent)}
+
+/* ============================================================
+   顶栏
+   ============================================================ */
+.hd{
+  position:sticky; top:0; z-index:30;
+  display:flex; align-items:center; gap:14px;
+  padding:7px 18px;
+  background:linear-gradient(135deg,var(--paper) 0%,var(--paper2) 100%);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:11px; flex-shrink:0}
+.seal{
+  width:40px; height:40px; border-radius:9px; flex-shrink:0;
+  display:grid; place-items:center;
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);
+  color:var(--on-accent); font-size:21px; line-height:1;
+  font-family:"Songti SC",STSong,SimSun,serif;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28), 0 2px 6px var(--shadow);
+  letter-spacing:-1px;
+}
+.ttl{display:flex; flex-direction:column; gap:1px; min-width:0}
+.ttl b{font-size:19px; font-weight:400; color:var(--ink); letter-spacing:.05em;
+  font-family:"Songti SC",STSong,"Noto Serif SC",SimSun,serif; white-space:nowrap}
+.ttl i{font-size:10px; font-style:italic; letter-spacing:.12em; color:var(--mute); white-space:nowrap}
+
+.hd-right{display:flex; align-items:center; gap:10px; flex:1; justify-content:flex-end; min-width:0}
+
+.search{display:flex; align-items:center; gap:0; flex:1 1 auto; max-width:640px; min-width:180px;
+  background:var(--panel); border:1px solid var(--line); border-radius:8px; height:34px;
+  padding:0 4px 0 10px; transition:border-color .15s, box-shadow .15s}
+.search:focus-within{border-color:var(--accent); box-shadow:0 0 0 3px rgba(155,59,40,.10)}
+html[data-theme="qinglan"] .search:focus-within{box-shadow:0 0 0 3px rgba(31,95,168,.12)}
+.search svg{flex-shrink:0; opacity:.5}
+.search input{
+  flex:1; min-width:0; height:100%; border:0; outline:0; background:none;
+  font-size:13px; color:var(--ink); padding:0 8px;
+}
+.search input::placeholder{color:var(--mute)}
+.search .clr{width:22px; height:22px; border-radius:50%; color:var(--mute); font-size:15px;
+  display:grid; place-items:center; flex-shrink:0}
+.search .clr:hover{background:var(--hover); color:var(--ink)}
+.search .go{
+  flex-shrink:0; height:26px; padding:0 12px; border-radius:6px; margin-right:1px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--on-accent);
+  font-size:12px; letter-spacing:.06em;
+}
+.search .go:hover{filter:brightness(1.06)}
+
+.ghost{
+  height:30px; padding:0 11px; border:1px solid var(--line); border-radius:6px;
+  font-size:12px; color:var(--soft); background:var(--panel); white-space:nowrap;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.ghost:hover{background:var(--hover); color:var(--ink)}
+.ghost.on{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--on-accent); border-color:transparent}
+
+.themes{display:flex; align-items:center; gap:5px; padding-left:2px}
+.sw{width:14px; height:14px; border-radius:50%; border:1px solid rgba(0,0,0,.18);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5); transition:transform .15s}
+.sw:hover{transform:scale(1.18)}
+.sw[aria-current="true"]{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--accent)}
+
+.dot{width:7px; height:7px; border-radius:50%; background:var(--mute); flex-shrink:0;
+  transition:background .3s}
+.dot.live{background:#4a9c68; box-shadow:0 0 0 3px rgba(74,156,104,.16)}
+
+/* ============================================================
+   分栏主区
+   ============================================================ */
+.wrap{flex:1; padding:12px 14px 40px; min-width:0}
+.grid{display:flex; align-items:flex-start; gap:12px}
+.col{flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:12px}
+
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:4px;
+  box-shadow:0 2px 8px var(--shadow); overflow:hidden;
+  break-inside:avoid;
+}
+.ch{
+  display:flex; align-items:center; gap:7px; padding:6px 8px 5px;
+  border-bottom:1px solid var(--line2); background:var(--panel2);
+}
+.ch .idx{
+  flex-shrink:0; width:16px; height:16px; border-radius:3px;
+  display:grid; place-items:center; font-size:10px; line-height:1;
+  color:var(--on-accent); background:var(--accent); opacity:.9;
+  font-family:"Songti SC",STSong,SimSun,serif;
+}
+.ch .cname{
+  flex:1; min-width:0; font-size:13px; color:var(--ink); letter-spacing:.04em;
+  font-family:"Songti SC",STSong,"Noto Serif SC",SimSun,serif;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.ch .cnum{font-size:10px; color:var(--mute); flex-shrink:0; font-variant-numeric:tabular-nums}
+.ch .all{
+  flex-shrink:0; font-size:10px; color:var(--soft); border:1px solid var(--line);
+  border-radius:3px; padding:1px 5px; background:var(--panel);
+}
+.ch .all:hover{color:var(--accent); border-color:var(--accent)}
+
+.cl{padding:4px 0 6px}
+.sg{
+  display:flex; align-items:center; gap:5px;
+  margin:6px 9px 2px; padding-top:5px;
+  font-size:10px; color:var(--mute); letter-spacing:.06em;
+  border-top:1px dotted var(--line);
+}
+.cl .sg:first-child{margin-top:1px; padding-top:0; border-top:0}
+.sg::before{content:""; width:3px; height:3px; border-radius:50%; background:var(--num); opacity:.7; flex-shrink:0}
+
+.row{
+  display:flex; align-items:baseline; gap:6px;
+  padding:2px 9px 2px 8px; line-height:1.45;
+  transition:background .1s; position:relative;
+}
+.row:hover{background:var(--hover)}
+.row .n{
+  flex-shrink:0; width:18px; text-align:right; font-size:10px; color:var(--num);
+  opacity:.8; font-variant-numeric:tabular-nums; user-select:none;
+}
+.row .t{
+  flex:1; min-width:0; font-size:12.5px; color:var(--ink2);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  font-family:"Songti SC",STSong,"Noto Serif SC",SimSun,serif;
+}
+.row .u{
+  flex:0 1 auto; margin-left:auto; max-width:52%; min-width:0;
+  font-size:11px; color:var(--mute);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+body:not(.searching) .row .u{display:none}
+.row:hover .t{color:var(--accent)}
+.row .ck{
+  flex-shrink:0; width:12px; height:12px; margin:0; accent-color:var(--accent);
+  align-self:center; display:none; cursor:pointer;
+}
+body.multi .row .ck{display:block}
+body.multi .row{padding-left:5px}
+body.multi .row .n{width:16px}
+.row.picked{background:var(--hover2)}
+.row.picked .t{color:var(--accent)}
+
+/* ============================================================
+   页脚
+   ============================================================ */
+.ft{
+  position:sticky; bottom:0; z-index:25;
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  padding:5px 16px; font-size:11px; color:var(--soft);
+  background:linear-gradient(0deg,var(--paper2) 0%,var(--paper) 100%);
+  border-top:1px solid var(--line);
+}
+.ft .stat{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ft .stat b{color:var(--ink); font-weight:400}
+.ft a,.ft button{color:var(--soft); border-bottom:1px dotted transparent}
+.ft a:hover,.ft button:hover{color:var(--accent); border-bottom-color:var(--accent)}
+
+/* ============================================================
+   多选浮动条
+   ============================================================ */
+.bar{
+  position:fixed; left:50%; bottom:34px; transform:translate(-50%,0); z-index:40;
+  display:flex; align-items:center; gap:8px; padding:7px 10px;
+  background:var(--panel); border:1px solid var(--line); border-radius:8px;
+  box-shadow:0 8px 28px var(--shadow); font-size:12px; color:var(--soft);
+}
+.bar[hidden]{display:none}
+.bar b{color:var(--accent); font-weight:400; font-variant-numeric:tabular-nums}
+.bar .btn{height:26px; padding:0 10px; border-radius:5px; border:1px solid var(--line); font-size:12px}
+.bar .btn:hover{background:var(--hover)}
+.bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:var(--on-accent); border-color:transparent}
+
+/* ============================================================
+   右键菜单
+   ============================================================ */
+.menu{
+  position:fixed; z-index:60; min-width:150px; padding:4px;
+  background:var(--panel); border:1px solid var(--line); border-radius:6px;
+  box-shadow:0 10px 30px var(--shadow); font-size:12px;
+}
+.menu button{display:block; width:100%; text-align:left; padding:5px 9px; border-radius:4px; color:var(--ink2)}
+.menu button:hover{background:var(--hover); color:var(--accent)}
+.menu hr{border:0; border-top:1px solid var(--line2); margin:3px 4px}
+
+.empty{padding:60px 0; text-align:center; color:var(--mute); font-size:13px}
+.toast{
+  position:fixed; left:50%; top:64px; transform:translateX(-50%); z-index:80;
+  background:var(--panel); border:1px solid var(--line); border-radius:6px;
+  padding:7px 14px; font-size:12px; color:var(--ink2);
+  box-shadow:0 8px 24px var(--shadow); opacity:0; transition:opacity .2s, top .2s;
+  pointer-events:none;
+}
+.toast.show{opacity:1; top:70px}
+
+/* ============================================================
+   窄屏
+   ============================================================ */
+@media (max-width:900px){
+  .hd{flex-wrap:wrap; gap:8px; padding:7px 12px}
+  .ttl i{display:none}
+  .hd-right{width:100%; order:3}
+  .themes{display:none}
+  .wrap{padding:10px 10px 44px}
+  .search{max-width:none}
+}
+@media (max-width:560px){
+  .ttl b{font-size:16px}
+  .seal{width:34px; height:34px; font-size:18px}
+  .row .t{font-size:12px}
+}
+@media print{
+  .hd,.ft,.bar,.menu,.ch .all{display:none}
+  body{background:#fff}
+  .grid{display:block; columns:2; column-gap:10px}
+  .card{box-shadow:none; margin-bottom:8px}
+}
+  /* ---------- 前沿日报抽屉 ---------- */
+  .dmask{
+    position:fixed; inset:0; z-index:88; background:rgba(40,32,20,.28);
+    backdrop-filter:blur(2px); opacity:0; pointer-events:none; transition:opacity .2s;
+  }
+  .dwr{
+    position:fixed; top:0; right:0; bottom:0; width:min(840px,95vw); z-index:89;
+    background:var(--panel); display:flex; flex-direction:column;
+    border-left:1px solid var(--line);
+    transform:translateX(102%); transition:transform .26s cubic-bezier(.2,.8,.2,1);
+    box-shadow:-20px 0 50px -24px rgba(40,32,20,.4);
+  }
+  body.drawer-open .dmask{opacity:1; pointer-events:auto}
+  body.drawer-open .dwr{transform:none}
+  .dwr-head{
+    display:flex; align-items:center; gap:9px; padding:10px 14px;
+    border-bottom:1px solid var(--line); flex-shrink:0; flex-wrap:wrap;
+  }
+  .dwr-head h3{
+    font-family:"Songti SC",STSong,"Noto Serif SC",serif;
+    font-size:15px; font-weight:600; color:var(--ink); letter-spacing:.05em; white-space:nowrap;
+  }
+  .dwr-head .sp{flex:1; min-width:0}
+  .dwr-head select{
+    height:28px; max-width:170px; padding:0 6px; border-radius:6px;
+    border:1px solid var(--line2); background:var(--panel); color:var(--soft);
+    font-size:12px; font-family:inherit; cursor:pointer;
+  }
+  .dwr-head a,.dwr-head button{
+    height:28px; padding:0 9px; border-radius:6px; border:1px solid var(--line2);
+    background:var(--panel); color:var(--soft); font-size:12px; font-family:inherit;
+    display:inline-flex; align-items:center; text-decoration:none; cursor:pointer;
+  }
+  .dwr-head a:hover,.dwr-head button:hover{background:var(--hover); color:var(--ink)}
+  #dFrame{flex:1; width:100%; border:0; background:var(--panel)}
+
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="brand">
+    <div class="seal" title="书签导航">书</div>
+    <div class="ttl">
+      <b id="siteName">书签导航</b>
+      <i id="subLine">工作栏 · 文献与资料检索</i>
+    </div>
+  </div>
+
+  <div class="hd-right">
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="q" type="text" autocomplete="off" spellcheck="false"
+             placeholder="输入关键词检索；加 # 只看某一类；回车打开第一条">
+      <button class="clr" id="clr" hidden title="清空">×</button>
+      <button class="go" id="go">检索</button>
+    </div>
+    <button class="ghost" id="btnDigest" title="中国近代史前沿日报（工作台 data/frontier）">日报</button>
+    <button class="ghost" id="multiBtn" title="勾选多条后一次性打开">多选模式</button>
+    <div class="themes" id="themes" title="换配色"></div>
+    <span class="dot" id="live" title="正在读取数据…"></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>没有匹配的条目。换个词试试，或清空搜索框。</p>
+</main>
+
+<footer class="ft">
+  <span class="stat" id="stat"></span>
+  <a href="bookmarks.html" title="回到原来的卡片式界面">旧版界面</a>
+  <button id="reload" type="button">重新读取</button>
+  <button id="helpBtn" type="button">用法</button>
+</footer>
+
+<div class="dmask" id="dMask"></div>
+<aside class="dwr" id="drawer" aria-hidden="true">
+  <div class="dwr-head">
+    <h3>前沿日报</h3>
+    <select id="dPick" title="切换日期"></select>
+    <span class="sp"></span>
+    <a id="dRaw" href="#" target="_blank" rel="noopener">新窗口 ↗</a>
+    <button id="dClose" title="关闭（Esc）">✕</button>
+  </div>
+  <iframe id="dFrame" title="中国近代史前沿日报"></iframe>
+</aside>
+
+<div class="bar" id="bar" hidden>
+  <span>已选 <b id="selCount">0</b> 条</span>
+  <button class="btn" id="selClear" type="button">清空</button>
+  <button class="btn primary" id="selOpen" type="button">打开所选</button>
+</div>
+
+<div class="menu" id="menu" hidden></div>
+<div class="toast" id="toast"></div>
+
+<script type="application/json" id="seed">
+{"cats":["邮箱", "社科院", "历史院", "ai工具", "数据库", "英文", "日文", "韩文", "满文", "学术工具", "全国图书馆档案馆"],
+"sites":[
+{"id":"https://mail.126.com","title":"wanxh852@126.com","url":"https://mail.126.com/","category":"邮箱","sub":"","tags":[]},
+{"id":"https://mail.google.com/mail/u/1/#inbox","title":"耶鲁edu邮箱","url":"https://mail.google.com/mail/u/1/#inbox","category":"邮箱","sub":"","tags":[]},
+{"id":"https://accounts.google.com/b/0/addmailservice","title":"Gmail","url":"https://accounts.google.com/b/0/AddMailService","category":"邮箱","sub":"","tags":[]},
+{"id":"https://mail.163.com","title":"jingjishi315@163.com","url":"https://mail.163.com/","category":"邮箱","sub":"","tags":[]},
+{"id":"https://mail.qq.com","title":"QQ邮箱","url":"https://mail.qq.com/","category":"邮箱","sub":"","tags":[]},
+{"id":"https://mail.tsinghua.org.cn","title":"清华校友邮箱","url":"https://mail.tsinghua.org.cn/","category":"邮箱","sub":"","tags":[]},
+{"id":"https://mail.cass.org.cn/webmail.ahtml?v=1783929372","title":"中国社会科学院电子邮箱系统","url":"https://mail.cass.org.cn/webmail.ahtml?v=1783929372","category":"邮箱","sub":"","tags":[]},
+{"id":"https://www.cass.cn","title":"中国社会科学院","url":"https://www.cass.cn/","category":"社科院","sub":"","tags":[]},
+{"id":"http://www.lib.cass.org.cn","title":"中国社会科学院图书馆","url":"http://www.lib.cass.org.cn/","category":"社科院","sub":"","tags":[]},
+{"id":"http://dl.cass.cn","title":"中国社会科学院数字图书馆","url":"http://dl.cass.cn/","category":"社科院","sub":"","tags":[]},
+{"id":"http://www.ncpssd.cn","title":"国家哲学社会科学文献中心","url":"http://www.ncpssd.cn/","category":"社科院","sub":"","tags":[]},
+{"id":"http://szsk.sky/sky-portal/#/home","title":"数字社科服务门户","url":"http://szsk.sky/sky-portal/#/home","category":"社科院","sub":"","tags":[]},
+{"id":"https://xm.npopss-cn.gov.cn","title":"国家社会科学基金科研创新服务管理平台","url":"https://xm.npopss-cn.gov.cn/","category":"社科院","sub":"","tags":[]},
+{"id":"http://10.60.128.32:8001/ptp-page/index#","title":"中国社会科学院财务管理服务平台-项目库管理","url":"http://10.60.128.32:8001/ptp-page/index#","category":"社科院","sub":"","tags":[]},
+{"id":"http://hrczh.cass.cn","title":"中国历史研究院","url":"http://hrczh.cass.cn/","category":"历史院","sub":"","tags":[]},
+{"id":"http://jds.cssn.cn","title":"中国社会科学院近代史研究所","url":"http://jds.cssn.cn/","category":"历史院","sub":"","tags":[]},
+{"id":"https://lsylib.zglsyjy.com/opac/#/home","title":"中国历史研究院图书档案馆","url":"https://lsylib.zglsyjy.com/OPAC/#/home","category":"历史院","sub":"","tags":[]},
+{"id":"https://qingli.newacademic.net/#/home","title":"青梨AI科研服务平台","url":"https://qingli.newacademic.net/#/home","category":"历史院","sub":"","tags":[]},
+{"id":"https://research.worldlib.site/article_search.aspx","title":"世图科研服务平台-常用工具","url":"https://research.worldlib.site/article_search.aspx","category":"历史院","sub":"","tags":[]},
+{"id":"http://10.39.34.130:8090/?code=1024kis1m","title":"历史研究院数字资源服务平台","url":"http://10.39.34.130:8090/?code=1024kis1m","category":"历史院","sub":"","tags":[]},
+{"id":"http://10.39.34.19/#","title":"中国历史研究院数字图书档案馆文献数据平台","url":"http://10.39.34.19/#/","category":"历史院","sub":"","tags":[]},
+{"id":"https://app.gwhome.com.cn/pc/#/homepage","title":"公务之家","url":"https://app.gwhome.com.cn/pc/#/homePage","category":"历史院","sub":"","tags":[]},
+{"id":"http://192.168.4.35/a70.htm","title":"Drcom上网登录窗","url":"http://192.168.4.35/a70.htm","category":"历史院","sub":"","tags":[]},
+{"id":"https://kandianguji.com","title":"看典古籍 - 一站式古籍数字化平台","url":"https://kandianguji.com/","category":"ai工具","sub":"AI处理文献平台","tags":[]},
+{"id":"https://www.gujiocr.com","title":"古籍慧眼 - 精准识别古籍图片文字，探索古代智慧","url":"https://www.gujiocr.com/","category":"ai工具","sub":"AI处理文献平台","tags":[]},
+{"id":"https://www.shidianguji.com","title":"识典古籍-古籍在线阅读平台","url":"https://www.shidianguji.com/","category":"ai工具","sub":"AI处理文献平台","tags":[]},
+{"id":"https://app.geyi.net","title":"格译 - AI 文档翻译、格式转换与演示生成的一站式平台","url":"https://app.geyi.net/","category":"ai工具","sub":"AI处理文献平台","tags":[]},
+{"id":"https://www.transkribus.org","title":"Transkribus - Unlock History.","url":"https://www.transkribus.org/","category":"ai工具","sub":"AI处理文献平台","tags":[]},
+{"id":"https://www.digitalilab.cn","title":"南京大学数智文献处理平台","url":"https://www.digitalilab.cn/","category":"ai工具","sub":"AI处理文献平台","tags":[]},
+{"id":"https://www.workbuddy.cn/profile/growth-center?utm_medium=cpc&utm_id=gwzcw.15291245.15291245.15291245","title":"WorkBuddy - 个人中心","url":"https://www.workbuddy.cn/profile/growth-center?utm_medium=cpc&utm_id=gwzcw.15291245.15291245.15291245","category":"ai工具","sub":"","tags":[]},
+{"id":"https://www.kimi.com/bot?data_source=tracer&utm_campaign=tr_9g8vtecx&utm_content=&utm_medium=%e5%bf%85%e5%ba%94&utm_source=bing&utm_term=%e5%b8%b8%e7%94%a8ai%e5%b7%a5%e5%85%b7&tr_param1=kimi&msclkid=45e6fd3c9abc13f7eaeb949206ff544a","title":"Kimi Claw | 7x24 AI 助手，具备长期记忆与自动化","url":"https://www.kimi.com/bot?data_source=tracer&utm_campaign=TR_9G8vteCX&utm_content=&utm_medium=%E5%BF%85%E5%BA%94&utm_source=bing&utm_term=%E5%B8%B8%E7%94%A8ai%E5%B7%A5%E5%85%B7&tr_param1=kimi&msclkid=45e6fd3c9abc13f7eaeb949206ff544a","category":"ai工具","sub":"","tags":[]},
+{"id":"https://gemini.google.com/app?_gl=1*xmzur1*_gcl_au*njkxmdkxntc4lje3nju0mziynzkumtcznzqzmty1os4xnzy1ndmyntm2lje3nju0mzi1mzy.*_ga*njmwodm1nty4lje3nju0mziynzk.*_ga_wc57kj50zz*cze3nju0mziynzgkbzekzzekdde3nju0mzi1ndakaju1jgwwjggw","title":"Google Gemini","url":"https://gemini.google.com/app?_gl=1*xmzur1*_gcl_au*NjkxMDkxNTc4LjE3NjU0MzIyNzkuMTczNzQzMTY1OS4xNzY1NDMyNTM2LjE3NjU0MzI1MzY.*_ga*NjMwODM1NTY4LjE3NjU0MzIyNzk.*_ga_WC57KJ50ZZ*czE3NjU0MzIyNzgkbzEkZzEkdDE3NjU0MzI1NDAkajU1JGwwJGgw","category":"ai工具","sub":"","tags":[]},
+{"id":"https://chatgpt.com","title":"ChatGPT","url":"https://chatgpt.com/","category":"ai工具","sub":"","tags":[]},
+{"id":"https://chat.deepseek.com","title":"DeepSeek","url":"https://chat.deepseek.com/","category":"ai工具","sub":"","tags":[]},
+{"id":"https://www.doubao.com/chat/?channel=bing_sem&source=dbweb_sem_xhs_pinp_hexin_hexin_hexin_ocpc_zhuc_8&ad_platform_id=microsoft_noclick&ug_semver=&aid=188290849&cid=253746379&keywordid=76760193280125&campaign=%e7%bd%91%e9%a1%b5%e7%89%88-%e5%93%81%e7%89%8c%e8%af%8d-%e5%8f%98%e4%bd%93%e8%af%8d-tcpa-1&adgroup=%e5%93%81%e7%89%8c%e8%af%8d-%e5%8f%98%e4%bd%93%e8%af%8d-tcpa&campaignid=487370667&adgroupid=1228155817496675&matchtype=e&adid=76759881425712&keyword=%e8%b1%86%e5%8c%85;%27&msclkid=f7a718c288b115355f81716c14526ced&bidmatchtype=be","title":"豆包 - 字节跳动旗下 AI 智能助手","url":"https://www.doubao.com/chat/?channel=bing_sem&source=dbweb_sem_xhs_pinp_hexin_hexin_hexin_ocpc_zhuc_8&ad_platform_id=Microsoft_NoClick&ug_semver=&aid=188290849&cid=253746379&keywordid=76760193280125&Campaign=%E7%BD%91%E9%A1%B5%E7%89%88-%E5%93%81%E7%89%8C%E8%AF%8D-%E5%8F%98%E4%BD%93%E8%AF%8D-TCPA-1&AdGroup=%E5%93%81%E7%89%8C%E8%AF%8D-%E5%8F%98%E4%BD%93%E8%AF%8D-TCPA&CampaignId=487370667&AdGroupId=1228155817496675&MatchType=e&AdId=76759881425712&keyword=%E8%B1%86%E5%8C%85;%27&msclkid=f7a718c288b115355f81716c14526ced&BidMatchType=be","category":"ai工具","sub":"","tags":[]},
+{"id":"https://www.qianwen.com","title":"千问-Qwen最新模型体验-通义千问","url":"https://www.qianwen.com/","category":"ai工具","sub":"","tags":[]},
+{"id":"https://bigmodel.cn/pricing","title":"智谱AI开放平台","url":"https://bigmodel.cn/pricing","category":"ai工具","sub":"","tags":[]},
+{"id":"https://platform.minimaxi.com/user-center/basic-information","title":"账户信息 - MiniMax 开放平台","url":"https://platform.minimaxi.com/user-center/basic-information","category":"ai工具","sub":"","tags":[]},
+{"id":"https://wanrenmi8.com/cn/index.html","title":"万人迷吧-优质云盘资源导航站","url":"https://wanrenmi8.com/cn/index.html","category":"ai工具","sub":"","tags":[]},
+{"id":"https://console.cloud.tencent.com/cam/capi","title":"访问密钥 - 控制台","url":"https://console.cloud.tencent.com/cam/capi","category":"ai工具","sub":"","tags":[]},
+{"id":"https://www.qianwenai.com","title":"千问AI平台","url":"https://www.qianwenai.com/","category":"ai工具","sub":"","tags":[]},
+{"id":"https://markitdown.tech/zh","title":"MarkItDown | 免费将任意文件转换为面向 AI 的 Markdown","url":"https://markitdown.tech/zh","category":"ai工具","sub":"","tags":[]},
+{"id":"https://mineru.net","title":"MinerU | 面向 Agent 和 RAG 的智能文档解析平台","url":"https://mineru.net/","category":"ai工具","sub":"","tags":[]},
+{"id":"https://github.com/open-guji","title":"开源古籍","url":"https://github.com/open-guji","category":"ai工具","sub":"","tags":[]},
+{"id":"https://www.fhac.com.cn/index.html","title":"中国第一历史档案馆 首页","url":"https://www.fhac.com.cn/index.html","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://tech2.npm.edu.tw/museum/article.aspx?sno=03009124","title":"院藏圖書文獻類資料庫>國立故宮博物院圖書館","url":"https://tech2.npm.edu.tw/Museum/Article.aspx?sNo=03009124","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://qingarchives.npm.edu.tw/index.php?act=archive","title":"清代檔案檢索系統-查詢","url":"https://qingarchives.npm.edu.tw/index.php?act=Archive","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://digitalarchive.npm.gov.tw","title":"故宫典藏资料检索-首页","url":"https://digitalarchive.npm.gov.tw/","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://www.duxiu.com","title":"读秀学术搜索","url":"https://www.duxiu.com/","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://guji.unihan.com.cn/products","title":"書同文古籍數據庫","url":"https://guji.unihan.com.cn/products","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://datawen.cn/mingqing.html","title":"明清档案数据库 - 达拓文","url":"https://datawen.cn/mingqing.html","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://archive.ihp.sinica.edu.tw/mctkm2c/archive/archivekm","title":"中央研究院暨國立故宮博物院：明清與民國檔案跨資料庫檢索平台","url":"http://archive.ihp.sinica.edu.tw/mctkm2c/archive/archivekm","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://asmhlibref.blogspot.com","title":"中研院近史所郭廷以圖書館學科資源部落格","url":"https://asmhlibref.blogspot.com/","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://www.historychina.net","title":"中华文史网——清史纂修","url":"http://www.historychina.net/","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://nclcc.ncl.edu.tw/ttscgi/ttsweb5?@0:0:1:mb@@0.2915871823206544","title":"漢學研究中心資料庫","url":"http://nclcc.ncl.edu.tw/ttscgi/ttsweb5?@0:0:1:mb@@0.2915871823206544","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://webgis.sinica.edu.tw/place","title":"中国大陆地方志书目查询系统","url":"http://webgis.sinica.edu.tw/place/","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://mingching.sinica.edu.tw/index.jsp","title":"中央研究院 明清研究推動委員會","url":"http://mingching.sinica.edu.tw/Index.jsp","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://gd.ccnu.edu.cn","title":"中国家谱族谱库","url":"http://gd.ccnu.edu.cn/","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://archive.ihp.sinica.edu.tw/index.htm","title":"中研院史語所明清檔案工作室","url":"http://archive.ihp.sinica.edu.tw/index.htm","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://www.ihp.sinica.edu.tw/ttscgi/ttsweb?@0:0:1:kct@@0.33938687570255016","title":"一史館藏康熙雍正朝滿漢文硃批奏摺彙編目錄","url":"http://www.ihp.sinica.edu.tw/ttscgi/ttsweb?@0:0:1:kct@@0.33938687570255016","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://npmhost.npm.gov.tw/ttscgi/ttsweb?@0:0:1:hjt::/tts/npmmeta/dblist.htm@@0.4613875370008797","title":"一史館藏活計檔作名索引","url":"http://npmhost.npm.gov.tw/ttscgi/ttsweb?@0:0:1:hjt::/tts/npmmeta/dblist.htm@@0.4613875370008797","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://hanchi.ihp.sinica.edu.tw/mql/login.html","title":"明實錄、朝鮮王朝實錄、清實錄資料庫合作建置計畫","url":"http://hanchi.ihp.sinica.edu.tw/mql/login.html","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://www.lishiyushehui.cn","title":"历史与社会","url":"http://www.lishiyushehui.cn/","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://www1.ihp.sinica.edu.tw","title":"首頁｜中央研究院歷史語言研究所","url":"https://www1.ihp.sinica.edu.tw/","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://digitalatlas.asdc.sinica.edu.tw/index.jsp#","title":"數位方輿 Reading Digital Atlas","url":"https://digitalatlas.asdc.sinica.edu.tw/index.jsp#","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://newarchive.ihp.sinica.edu.tw/officerc/officertp?@@0.617144279419191","title":"清代職官資料庫","url":"https://newarchive.ihp.sinica.edu.tw/officerc/officertp?@@0.617144279419191","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://archivesonline.mh.sinica.edu.tw","title":"館藏檢索系統","url":"https://archivesonline.mh.sinica.edu.tw/","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://vis.cse.ust.hk/searchjsl/#","title":"清代缙绅録搜索","url":"http://vis.cse.ust.hk/searchjsl/#","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://zouzhe.cn","title":"清代奏折数据库","url":"https://zouzhe.cn/","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://publish.ancientbooks.cn/docshuju/platformsublibindex.jspx?libid=6","title":"中华经典古籍库","url":"http://publish.ancientbooks.cn/docShuju/platformSublibIndex.jspx?libId=6","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://mhdb.mh.sinica.edu.tw/book/lin2/index.php?page=753","title":"台灣所藏中華民國經濟檔案","url":"https://mhdb.mh.sinica.edu.tw/book/lin2/index.php?page=753","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"https://www.ding-xiu.com/ancientbook/portal/index/index.do","title":"鼎秀古籍全文检索平台","url":"https://www.ding-xiu.com/ancientbook/portal/index/index.do","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
+{"id":"http://sillok.history.go.kr/mc/main.do","title":"明清实录","url":"http://sillok.history.go.kr/mc/main.do","category":"数据库","sub":"明清史相关/常用韩国日本数据库","tags":[]},
+{"id":"http://sillok.history.go.kr/main/main.do","title":"朝鲜王朝实录","url":"http://sillok.history.go.kr/main/main.do","category":"数据库","sub":"明清史相关/常用韩国日本数据库","tags":[]},
+{"id":"http://sjw.history.go.kr/main.do","title":"承政院日记","url":"http://sjw.history.go.kr/main.do","category":"数据库","sub":"明清史相关/常用韩国日本数据库","tags":[]},
+{"id":"https://www.digital.archives.go.jp","title":"国立公文書館 デジタルアーカイブ","url":"https://www.digital.archives.go.jp/","category":"数据库","sub":"明清史相关/常用韩国日本数据库","tags":[]},
+{"id":"https://www.ndl.go.jp","title":"国立国会図書館―National Diet Library","url":"https://www.ndl.go.jp/","category":"数据库","sub":"明清史相关/常用韩国日本数据库","tags":[]},
+{"id":"https://www.mh.sinica.edu.tw","title":"中央研究院近代史研究所","url":"https://www.mh.sinica.edu.tw/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://kjc-sv034.kjc.uni-heidelberg.de/ecpo/index.php","title":"中央研究院藏清末民国时期报纸及期刊电子版","url":"https://kjc-sv034.kjc.uni-heidelberg.de/ecpo/index.php","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://mhdb.mh.sinica.edu.tw/index.php","title":"中研院近代史数据库","url":"https://mhdb.mh.sinica.edu.tw/index.php","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"http://jds.cssn.cn/xsqk/jdszl/qwty_128770","title":"近代史资料提要","url":"http://jds.cssn.cn/xsqk/jdszl/qwty_128770/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://www.modernhistory.org.cn/#","title":"首页 - 抗日战争与近代中日关系文献数据平台","url":"https://www.modernhistory.org.cn/#/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://gpa.eastview.com/crl/lqrcn","title":"晚清和民国时期中文报纸集","url":"https://gpa.eastview.com/crl/lqrcn/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://lateqr.ancientbooks.cn/docwenxian","title":"晚清民国文献平台","url":"https://lateqr.ancientbooks.cn/docWenxian/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://z.library.sh.cn/next/resource/databases/navigation","title":"上海图书馆专业服务门户","url":"https://z.library.sh.cn/next/resource/databases/navigation","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://www.lzp360.com","title":"中国近代影像资料库","url":"https://www.lzp360.com/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://s.libvpn.cass.cn/web/index.html?__proto__=https&__host__=spcass.egreenapple.com","title":"《申报》全文数据库","url":"https://s.libvpn.cass.cn/WEB/INDEX.html?__proto__=https&__host__=spcass.egreenapple.com","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://tk.cepiec.com.cn/sp","title":"申报数据库","url":"https://tk.cepiec.com.cn/SP/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"http://www.dachengdata.com/search/torealindex.action","title":"大成故纸堆","url":"http://www.dachengdata.com/search/toRealIndex.action","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://www.cnbksy.com","title":"全国报刊索引","url":"https://www.cnbksy.com/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://tk.cepiec.com.cn/tknewsc/tknewskm?@@0.8752469036434067","title":"中國近代報刊《大公報:1902~1949》","url":"https://tk.cepiec.com.cn/tknewsc/tknewskm?@@0.8752469036434067","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"http://www.airitilibrary.cn/home/index","title":"华艺学术文献数据库","url":"http://www.airitilibrary.cn/Home/Index","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"http://www.hwshu.com/front/index/toindex.do","title":"瀚文民國書庫-首頁","url":"http://www.hwshu.com/front/index/toindex.do","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://www.library.hb.cn/resource/szzy","title":"数字资源-湖北省图书馆","url":"https://www.library.hb.cn/resource/szzy/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://unsettledjournal.substack.com","title":"未定论 |未解决|子栈","url":"https://unsettledjournal.substack.com/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://bz.nlcpress.com","title":"中国历史文献总库·近代报纸数据库","url":"https://bz.nlcpress.com/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"http://cpem.cp.com.cn","title":"东方杂志 – 首页","url":"http://cpem.cp.com.cn/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://mg.nlcpress.com","title":"首页 - 民国图书数据库","url":"https://mg.nlcpress.com/","category":"数据库","sub":"近现代史","tags":[]},
+{"id":"https://wxjs.mikeshuang.xyz","title":"米壳文献检索导航","url":"https://wxjs.mikeshuang.xyz/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://www.kuizhangge.cn","title":"中国古典文献资源导航系统 | 奎章阁","url":"https://www.kuizhangge.cn/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://guji.cckb.cn","title":"典津 - 全球汉籍影像开放集成系统 AI驱动版","url":"https://guji.cckb.cn/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://guji.nlc.cn","title":"中华古籍智慧化服务平台","url":"https://guji.nlc.cn/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://www.historiography.cn","title":"全球人文学科与社会科学资源导航","url":"https://www.historiography.cn/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://www.haijiaoshi.com","title":"海交史 | 东亚文史研究动态网","url":"https://www.haijiaoshi.com/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://www.xiaolvji.com/u/ljyandlwl?refer_uri_app=douban%3a%2f%2fdouban.com%2fgroup%2ftopic%2f254085779%3fgroup_id%3d432338%26user_id%3d2699021%26refer%3ddouban%253a%252f%252fdouban.com%252ftimeline","title":"效率集-主页,导航,多重搜索","url":"https://www.xiaolvji.com/u/ljyandlwl?refer_uri_app=douban%3A%2F%2Fdouban.com%2Fgroup%2Ftopic%2F254085779%3Fgroup_id%3D432338%26user_id%3D2699021%26refer%3Ddouban%253A%252F%252Fdouban.com%252Ftimeline","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://xiaoqh.cn","title":"肖清和的网站 XIAO Qinghe's Website | XIAOQH.cn","url":"https://xiaoqh.cn/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://oho.im","title":"网址收藏库","url":"https://oho.im/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://xmsoushu.com/#","title":"XmSearch 熊猫搜索-聚合文档搜索导航","url":"https://xmsoushu.com/#/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"http://www.antso.cn","title":"蚂蚁目录-分类网址目录,精选网站导航,免费网站名录","url":"http://www.antso.cn/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://scholar.google.com","title":"Google 学术搜索","url":"https://scholar.google.com/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://guji99.com","title":"古籍觅宝 | 术数、秘笈、奇闻异术","url":"https://guji99.com/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://www.dhcn.cn","title":"中国数字人文 | DHCN","url":"https://www.dhcn.cn/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://www.fengba.net","title":"蜂吧-网盘公开资源搜索引擎","url":"https://www.fengba.net/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://ima.qq.com/wikis?webfrom=10000050&channel=10000050&knowledgebaseid=7385613221259054&action=joinknowledgebase&mediaid=&question=&needautologin=1","title":"腾讯ima - 中国历史文化（全球最大的免费AI知识库）","url":"https://ima.qq.com/wikis?webFrom=10000050&channel=10000050&knowledgeBaseId=7385613221259054&action=joinKnowledgeBase&mediaId=&question=&needAutoLogin=1","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://mulu.1012.wiki","title":"一〇一二 - 历史学数据库目录网站","url":"https://mulu.1012.wiki/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://www.kdocs.cn/l/cu0liipv6rk6","title":"张世慧整理：中国史研究研究数据库手册","url":"https://www.kdocs.cn/l/cu0lIiPv6rK6","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://www.hytung.cn/default.aspx","title":"瀚堂典藏数据库系统","url":"https://www.hytung.cn/Default.aspx","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://catalog.digitalarchives.tw/index.jsp","title":"數位典藏與數位學習聯合目錄","url":"https://catalog.digitalarchives.tw/index.jsp","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"http://hanchi.ihp.sinica.edu.tw/ihpc/hanjiquery?107:96198770:10:/raid/ihp_ebook/hanji/ttswebquery.ini:::@spawn","title":"漢籍電子文獻資料庫","url":"http://hanchi.ihp.sinica.edu.tw/ihpc/hanjiquery?107:96198770:10:/raid/ihp_ebook/hanji/ttswebquery.ini:::@SPAWN","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://ray-bot-ai.github.io/cn-lib-resources","title":"公立图书馆免费电子资源清单","url":"https://ray-bot-ai.github.io/cn-lib-resources/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://prcurtis.com/dh/resources","title":"Resources","url":"https://prcurtis.com/DH/resources/","category":"数据库","sub":"数据库导航","tags":[]},
+{"id":"https://rbsc2.calis.edu.cn/index","title":"CALIS高校古文獻資源庫","url":"https://rbsc2.calis.edu.cn/index","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"https://gj.library.sh.cn/index","title":"上海圖書館古籍聯合目錄及循證平臺","url":"https://gj.library.sh.cn/index","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"https://ihparchive.ihp.sinica.edu.tw/ihpacbc/ihpacbkm?@@0.16247994028378399","title":"史語所古典目錄典籍導航系統","url":"https://ihparchive.ihp.sinica.edu.tw/ihpacbc/ihpacbkm?@@0.16247994028378399","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"http://202.120.227.5:8080/guji/qingren.htm","title":"清人文集书目","url":"http://202.120.227.5:8080/guji/qingren.htm","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"http://202.120.227.5:8080/guji/fza.htm","title":"影印本方志書目查詢","url":"http://202.120.227.5:8080/guji/fza.htm","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"http://webgis.sinica.edu.tw/place\u00012","title":"中國大陸地方志書目查詢系統","url":"http://webgis.sinica.edu.tw/place/","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"http://rbsc.calis.edu.cn:8086/aopac/jsp/indexxyjg.jsp","title":"高校古文献資源庫读者检索系统","url":"http://rbsc.calis.edu.cn:8086/aopac/jsp/indexXyjg.jsp","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"https://www.hanjilibrary.com/resource/result2?res=1102101110105&page=1","title":"资源中心","url":"https://www.hanjilibrary.com/resource/result2?res=1102101110105&page=1","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"http://www.historychina.net/tszlzx/351468.shtml","title":"国家清史编修图书资料中心购图书目录","url":"http://www.historychina.net/tszlzx/351468.shtml","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"https://www.douban.com/doulist/170726","title":"名人日記","url":"https://www.douban.com/doulist/170726/","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"https://book.douban.com/series/23084?page=2&order=time","title":"中国近现代稀见史料丛刊","url":"https://book.douban.com/series/23084?page=2&order=time","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"http://www.doc88.com/p-97487123922028.html","title":"谕摺汇存_(0030) - 道客巴巴","url":"http://www.doc88.com/p-97487123922028.html","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"https://www.douban.com/doulist/2484532","title":"中国古籍目录","url":"https://www.douban.com/doulist/2484532/","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"http://cpem.cp.com.cn/list","title":"东方杂志卷期目录","url":"http://cpem.cp.com.cn/list","category":"数据库","sub":"文献目录","tags":[]},
+{"id":"https://tlgj.bbtpress.com/#","title":"天禄云枢古籍数据库","url":"https://tlgj.bbtpress.com/#/","category":"数据库","sub":"数据库","tags":[]},
+{"id":"http://fz.people.com.cn/skygb/sk/index.php/index/seach","title":"国家社科基金项目数据库","url":"http://fz.people.com.cn/skygb/sk/index.php/Index/seach","category":"数据库","sub":"数据库","tags":[]},
+{"id":"https://digitalrepository.lib.hku.hk/ctwe","title":"西方学者17-20世纪游记数据库","url":"https://digitalrepository.lib.hku.hk/ctwe","category":"数据库","sub":"数据库","tags":[]},
+{"id":"https://www.zhonghuashu.com","title":"中华古典文库 - 中华文库","url":"https://www.zhonghuashu.com/","category":"数据库","sub":"数据库","tags":[]},
+{"id":"http://www.hanjilibrary.com/hanjihome/homepage","title":"汉籍数字图书馆V2.0——全球最大的汉字古籍数据库","url":"http://www.hanjilibrary.com/hanjihome/homepage","category":"数据库","sub":"数据库","tags":[]},
+{"id":"http://www.xueheng.net","title":"学衡数据","url":"http://www.xueheng.net/","category":"数据库","sub":"数据库","tags":[]},
+{"id":"http://www.mzdbl.cn/index.html","title":"《毛泽东博览》","url":"http://www.mzdbl.cn/index.html","category":"数据库","sub":"数据库","tags":[]},
+{"id":"https://new.shuge.org","title":"书格","url":"https://new.shuge.org/","category":"数据库","sub":"数据库","tags":[]},
+{"id":"https://ctext.org/zhs","title":"中国哲学书电子化计划","url":"https://ctext.org/zhs","category":"数据库","sub":"数据库","tags":[]},
+{"id":"https://www.aisixiang.com","title":"爱思想","url":"https://www.aisixiang.com/","category":"数据库","sub":"数据库","tags":[]},
+{"id":"https://www.inindex.com/biog","title":"歷代人物cbdb","url":"https://www.inindex.com/biog","category":"数据库","sub":"数据库","tags":[]},
+{"id":"http://www.marxdic.com","title":"马克思主义大辞典","url":"http://www.marxdic.com/","category":"数据库","sub":"数据库","tags":[]},
+{"id":"http://www.laozhaopian5.com","title":"天下老照片网 - 开放专业的历史老照片图库","url":"http://www.laozhaopian5.com/","category":"数据库","sub":"数据库","tags":[]},
+{"id":"https://www.lidaiwenxue.com/#/literature","title":"历代文学","url":"https://www.lidaiwenxue.com/#/literature","category":"数据库","sub":"数据库","tags":[]},
+{"id":"https://lib.nomfoundation.org/collection/1","title":"汉喃古籍文獻典藏數位化計畫","url":"https://lib.nomfoundation.org/collection/1/","category":"数据库","sub":"数据库","tags":[]},
+{"id":"https://ray-bot-ai.github.io/smp-files","title":"上海公共租界工部局警务处档案","url":"https://ray-bot-ai.github.io/smp-files/","category":"数据库","sub":"数据库","tags":[]},
+{"id":"https://www.wenshuoge.com","title":"文硕阁 - 累计收录约1.4万本公共版权书籍","url":"https://www.wenshuoge.com/","category":"数据库","sub":"数据库","tags":[]},
+{"id":"https://oapen.org","title":"Online Library and Publication Platform | OAPEN","url":"https://oapen.org/","category":"英文","sub":"","tags":[]},
+{"id":"http://chinesenotes.com/analysis/mingshi_analysis.html","title":"Chinese Notes","url":"http://chinesenotes.com/analysis/mingshi_analysis.html","category":"英文","sub":"","tags":[]},
+{"id":"https://ca-c.org","title":"Central Asia and the Caucasus – An Open Access Journal","url":"https://ca-c.org/","category":"英文","sub":"","tags":[]},
+{"id":"https://memberdatabase.chinesestudies.eu","title":"EACS Member Database - Dashboard","url":"https://memberdatabase.chinesestudies.eu/","category":"英文","sub":"","tags":[]},
+{"id":"https://library.yale.edu","title":"Homepage | Yale Library","url":"https://library.yale.edu/","category":"英文","sub":"图书馆/耶鲁图书馆","tags":[]},
+{"id":"https://guides.library.yale.edu/china","title":"Chinese Studies - Yale University Library Research Guides at Yale University","url":"https://guides.library.yale.edu/China","category":"英文","sub":"图书馆/耶鲁图书馆","tags":[]},
+{"id":"https://yale-borrowdirect.reshare.indexdata.com","title":"borrow direct","url":"https://yale-borrowdirect.reshare.indexdata.com/","category":"英文","sub":"图书馆/耶鲁图书馆","tags":[]},
+{"id":"https://web.library.yale.edu/buildings","title":"Buildings & Hours | Yale University Library","url":"https://web.library.yale.edu/buildings","category":"英文","sub":"图书馆/耶鲁图书馆","tags":[]},
+{"id":"https://archives.yale.edu","title":"Home | Archives at Yale","url":"https://archives.yale.edu/","category":"英文","sub":"图书馆/耶鲁图书馆","tags":[]},
+{"id":"https://library.yale.edu/eresources/access/access-grand-secretariat-archives?app=yalesites","title":"台湾内阁大库 | Yale Library","url":"https://library.yale.edu/eresources/access/access-grand-secretariat-archives?app=yalesites","category":"英文","sub":"图书馆/耶鲁图书馆","tags":[]},
+{"id":"https://www.china.amdigital.co.uk/?returnurl=http%3a%2f%2fwww.china.amdigital.co.uk%2f","title":"China: Trade, Politics & Culture - Adam Matthew Digital","url":"https://www.china.amdigital.co.uk/?returnURL=http%3A%2F%2Fwww.china.amdigital.co.uk%2F","category":"英文","sub":"图书馆/耶鲁图书馆","tags":[]},
+{"id":"https://search.library.yale.edu/databases/11781001","title":"华艺在线图书馆","url":"https://search.library.yale.edu/databases/11781001","category":"英文","sub":"图书馆/耶鲁图书馆","tags":[]},
+{"id":"https://search.library.yale.edu/databases/12462679","title":"中國當代政治運動史數據庫","url":"https://search.library.yale.edu/databases/12462679","category":"英文","sub":"图书馆/耶鲁图书馆","tags":[]},
+{"id":"https://library.harvard.edu","title":"哈佛大学图书馆","url":"https://library.harvard.edu/","category":"英文","sub":"图书馆","tags":[]},
+{"id":"https://library.columbia.edu","title":"哥伦比亚大学图书馆","url":"https://library.columbia.edu/","category":"英文","sub":"图书馆","tags":[]},
+{"id":"https://oregondigital.org/collections/easia","title":"俄勒冈大学东亚数字图书馆","url":"https://oregondigital.org/collections/easia/","category":"英文","sub":"图书馆","tags":[]},
+{"id":"https://maps.lib.utexas.edu/maps","title":"德克萨斯大学奥斯丁分校地图典藏","url":"https://maps.lib.utexas.edu/maps/","category":"英文","sub":"图书馆","tags":[]},
+{"id":"https://dpul.princeton.edu/ealtoc","title":"普林斯顿大学东亚图书馆","url":"https://dpul.princeton.edu/ealtoc","category":"英文","sub":"图书馆","tags":[]},
+{"id":"https://hollis.harvard.edu/primo-explore/search?vid=hvd2&lang=en_us","title":"HOLLIS","url":"https://hollis.harvard.edu/primo-explore/search?vid=HVD2&lang=en_US","category":"英文","sub":"图书馆","tags":[]},
+{"id":"http://www.columbia.edu/cu/lweb/digital/collections/eastasian/paper_gods/index.html","title":"哥伦比亚大学东亚图书馆Chinese Paper Gods","url":"http://www.columbia.edu/cu/lweb/digital/collections/eastasian/paper_gods/index.html","category":"英文","sub":"图书馆","tags":[]},
+{"id":"https://guides.library.harvard.edu/chinese","title":"哈佛大学图书馆中文资料导引","url":"https://guides.library.harvard.edu/Chinese","category":"英文","sub":"图书馆","tags":[]},
+{"id":"https://fairbank.fas.harvard.edu/resources/fung-library","title":"Fung Library | Fairbank Center for Chinese Studies","url":"https://fairbank.fas.harvard.edu/resources/fung-library/","category":"英文","sub":"图书馆","tags":[]},
+{"id":"https://library.harvard.edu/libraries/yenching","title":"Harvard-Yenching Library | Harvard Library","url":"https://library.harvard.edu/libraries/yenching","category":"英文","sub":"图书馆","tags":[]},
+{"id":"https://docs.google.com/spreadsheets/d/1i5dwjkpuzanhrhc-8be4nouduh5ma6dx2og-oz60pzg/edit?pli=1&gid=654624445#gid=654624445","title":"Chinese big sets in IVY-Plus Libraries - Google 表格","url":"https://docs.google.com/spreadsheets/d/1I5DwJkpuZAnHrHC-8Be4NOuDuh5mA6dx2oG-OZ60pzg/edit?pli=1&gid=654624445#gid=654624445","category":"英文","sub":"图书馆","tags":[]},
+{"id":"https://www.stephenrhalsey.com","title":"Home | Prof Stephen R Halsey","url":"https://www.stephenrhalsey.com/","category":"英文","sub":"学者主页","tags":[]},
+{"id":"https://yuhuawang.scholars.harvard.edu","title":"Yuhua Wang | Yuhua Wang","url":"https://yuhuawang.scholars.harvard.edu/","category":"英文","sub":"学者主页","tags":[]},
+{"id":"https://fass.nus.edu.sg/ecs/people/sng-tuan-hwee","title":"孙传炜","url":"https://fass.nus.edu.sg/ecs/people/sng-tuan-hwee/","category":"英文","sub":"学者主页","tags":[]},
+{"id":"https://fhssfaculty.byu.edu/directory/kirk-larsen","title":"Kirk Larsen","url":"https://fhssfaculty.byu.edu/directory/kirk-larsen","category":"英文","sub":"学者主页","tags":[]},
+{"id":"https://soc.ucla.edu/person/michael-mann","title":"迈克尔·曼","url":"https://soc.ucla.edu/person/michael-mann/","category":"英文","sub":"学者主页","tags":[]},
+{"id":"https://www.researchgate.net","title":"Home Feed | ResearchGate","url":"https://www.researchgate.net/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://www.academia.edu","title":"Academia.edu","url":"https://www.academia.edu/","category":"英文","sub":"数据库","tags":[]},
+{"id":"http://projects.iq.harvard.edu/chinesecbdb","title":"中国历代人物传记资料库（CBDB）","url":"http://projects.iq.harvard.edu/chinesecbdb","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://dp.la","title":"Digital Public Library of America","url":"https://dp.la/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://www.davidrumsey.com/home","title":"大卫·拉姆齐地图典藏","url":"https://www.davidrumsey.com/home","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://www.chinahighlights.com","title":"China Highlights | Best-Rated Personalized Travel","url":"https://www.chinahighlights.com/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://lsc.chineselegalculture.org","title":"Legalizing Space in China | LSC","url":"https://lsc.chineselegalculture.org/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://etheses.lse.ac.uk","title":"伦敦政治经济学院学位论文数据库","url":"https://etheses.lse.ac.uk/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://visualizingcultures.mit.edu/home/index.html","title":"MIT Visualizing Cultures","url":"https://visualizingcultures.mit.edu/home/index.html","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://www.loc.gov/collections/chinese-rare-books/about-this-collection","title":"About this Collection | Chinese Rare Book Digital Collection | Digital Collections | Library of Congress","url":"https://www.loc.gov/collections/chinese-rare-books/about-this-collection/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://curiosity.lib.harvard.edu/chinese-rare-books?utm_source=library.harvard","title":"Chinese Rare Books - CURIOSity Digital Collections","url":"https://curiosity.lib.harvard.edu/chinese-rare-books?utm_source=library.harvard","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://archive.org/details/eastasia-periodicals?and%5b%5d=mediatype%3a%22collection%22","title":"East Asian Newspapers and Periodicals 1850-1950 : Free Texts : Free Download, Borrow and Streaming : Internet Archive","url":"https://archive.org/details/eastasia-periodicals?and%5b%5d=mediatype%3A%22collection%22","category":"英文","sub":"数据库","tags":[]},
+{"id":"http://digital.library.mcgill.ca/mingqing/chinese/index.php","title":"Ming Qing Women's Writings","url":"http://digital.library.mcgill.ca/mingqing/chinese/index.php","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://digital.bodleian.ox.ac.uk/collections/chinese","title":"牛津大学珍稀中国汉籍全文影像库","url":"https://digital.bodleian.ox.ac.uk/collections/chinese/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://library.noaa.gov/collections/digital-docs/foreign-climate-data/china-climate-data#o45156654","title":"China Climate Data","url":"https://library.noaa.gov/Collections/Digital-Docs/Foreign-Climate-Data/China-Climate-Data#o45156654","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://artvee.com","title":"Artvee","url":"https://artvee.com/","category":"英文","sub":"数据库","tags":[]},
+{"id":"http://chinaknowledge.de","title":"www.chinaknowledge.de","url":"http://chinaknowledge.de/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://library.fiveable.me/key-terms/history-modern-china","title":"History of Modern China Key Term Glossary - Important Vocab & Concepts to Study | Fiveable","url":"https://library.fiveable.me/key-terms/history-modern-china","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://library.fiveable.me/key-terms","title":"library.fiveable.me/key-terms","url":"https://library.fiveable.me/key-terms","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://eresources.loc.gov","title":"Databases: Library of Congress Electronic Resources Online Catalog","url":"https://eresources.loc.gov/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://www.acls.org/resources/open-databases-for-china-studies-resource-guide","title":"Open Databases for China Studies Resource Guide - ACLS","url":"https://www.acls.org/resources/open-databases-for-china-studies-resource-guide/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://crossasia.org/en/service/crossasia-lab/crossasia-itr-fulltext-search","title":"CrossAsia | CrossAsia Fulltext Search","url":"https://crossasia.org/en/service/crossasia-lab/crossasia-itr-fulltext-search/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://ostasien.digitale-sammlungen.de","title":"DIGITALE SAMMLUNGEN OSTASIEN","url":"https://ostasien.digitale-sammlungen.de/","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://open.library.ubc.ca/collections/chineserare","title":"不列颠哥伦比亚大学稀见汉文古籍","url":"https://open.library.ubc.ca/collections/chineserare","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://morrison.toyobunko-lab.jp/en","title":"东洋文库莫理循藏书全文数据库","url":"https://morrison.toyobunko-lab.jp/en","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://www.h-net.org/index.php","title":"H-Net: Humanities and Social Sciences Online","url":"https://www.h-net.org/index.php","category":"英文","sub":"数据库","tags":[]},
+{"id":"https://macmillan.yale.edu/eastasia/upcoming-events","title":"Upcoming Events 东亚研究","url":"https://macmillan.yale.edu/eastasia/upcoming-events","category":"英文","sub":"机构主页/耶鲁访学/耶鲁各系","tags":[]},
+{"id":"https://law.yale.edu","title":"Homepage | Yale Law School","url":"https://law.yale.edu/","category":"英文","sub":"机构主页/耶鲁访学/耶鲁各系","tags":[]},
+{"id":"https://history.yale.edu","title":"Department of History |","url":"https://history.yale.edu/","category":"英文","sub":"机构主页/耶鲁访学/耶鲁各系","tags":[]},
+{"id":"https://law.yale.edu/yls-today/events","title":"Events | Yale Law School","url":"https://law.yale.edu/yls-today/events","category":"英文","sub":"机构主页/耶鲁访学/耶鲁各系","tags":[]},
+{"id":"https://macmillan.yale.edu/eastasia","title":"Council on East Asian Studies","url":"https://macmillan.yale.edu/eastasia","category":"英文","sub":"机构主页/耶鲁访学/耶鲁各系","tags":[]},
+{"id":"https://politicalscience.yale.edu","title":"Department of Political Science |","url":"https://politicalscience.yale.edu/","category":"英文","sub":"机构主页/耶鲁访学/耶鲁各系","tags":[]},
+{"id":"https://politicalscience.yale.edu/calendar","title":"Upcoming Events 政治学系","url":"https://politicalscience.yale.edu/calendar","category":"英文","sub":"机构主页/耶鲁访学/耶鲁各系","tags":[]},
+{"id":"https://music.yale.edu/events","title":"Browse By: Events | Yale School of Music","url":"https://music.yale.edu/events","category":"英文","sub":"机构主页/耶鲁访学/耶鲁各系","tags":[]},
+{"id":"https://economics.yale.edu/events-seminars/upcoming-events","title":"Upcoming Events and Seminars经济学系","url":"https://economics.yale.edu/events-seminars/upcoming-events","category":"英文","sub":"机构主页/耶鲁访学/耶鲁各系","tags":[]},
+{"id":"https://yub.yale.edu","title":"Yale Hub","url":"https://yub.yale.edu/","category":"英文","sub":"机构主页/耶鲁访学","tags":[]},
+{"id":"https://connect.oiss.yale.edu/index.cfm?fuseaction=students.home&requiredprofile=1","title":"OISS Connect Home Page > Xuehui Wan - Welcome > Office of International Students and Scholars","url":"https://connect.oiss.yale.edu/index.cfm?FuseAction=Students.Home&RequiredProfile=1","category":"英文","sub":"机构主页/耶鲁访学","tags":[]},
+{"id":"https://courses.yale.edu","title":"Search Yale Courses","url":"https://courses.yale.edu/","category":"英文","sub":"机构主页/耶鲁访学","tags":[]},
+{"id":"https://yaleconnect.yale.edu/events","title":"Events List","url":"https://yaleconnect.yale.edu/events","category":"英文","sub":"机构主页/耶鲁访学","tags":[]},
+{"id":"https://ai-chat.yale.edu/?chat=05d09508-9cb8-4cd5-bb98-ae732a41826a","title":"Yale University User Portal","url":"https://ai-chat.yale.edu/?chat=05d09508-9cb8-4cd5-bb98-ae732a41826a","category":"英文","sub":"机构主页/耶鲁访学","tags":[]},
+{"id":"https://www.coursicle.com/yale/?search","title":"Coursicle | Yale","url":"https://www.coursicle.com/yale/?search","category":"英文","sub":"机构主页/耶鲁访学","tags":[]},
+{"id":"https://fairbank.fas.harvard.edu","title":"哈佛大学费正清中国研究中心","url":"https://fairbank.fas.harvard.edu/","category":"英文","sub":"机构主页","tags":[]},
+{"id":"https://asiacenter.harvard.edu","title":"Harvard University Asia Center","url":"https://asiacenter.harvard.edu/","category":"英文","sub":"机构主页","tags":[]},
+{"id":"https://www.harvard-yenching.org","title":"Harvard-Yenching Institute","url":"https://www.harvard-yenching.org/","category":"英文","sub":"机构主页","tags":[]},
+{"id":"https://chinesestudies.eu","title":"欧洲汉学学会","url":"https://chinesestudies.eu/","category":"英文","sub":"机构主页","tags":[]},
+{"id":"https://www.chineselawandhistory.com","title":"Home | ISCLH","url":"https://www.chineselawandhistory.com/","category":"英文","sub":"机构主页","tags":[]},
+{"id":"https://history.fas.harvard.edu","title":"哈佛大学历史系","url":"https://history.fas.harvard.edu/","category":"英文","sub":"机构主页","tags":[]},
+{"id":"https://ealc.fas.harvard.edu","title":"哈佛大学东亚语言文明系","url":"https://ealc.fas.harvard.edu/","category":"英文","sub":"机构主页","tags":[]},
+{"id":"https://space.bilibili.com/137798711/channel/seriesdetail?sid=578206","title":"周业繁n1","url":"https://space.bilibili.com/137798711/channel/seriesdetail?sid=578206","category":"日文","sub":"日语学习","tags":[]},
+{"id":"https://space.bilibili.com/137798711/channel/collectiondetail?sid=20334","title":"周业繁n2","url":"https://space.bilibili.com/137798711/channel/collectiondetail?sid=20334","category":"日文","sub":"日语学习","tags":[]},
+{"id":"https://test.mojidict.com/library?f=p1&path=%2f_%2flibrary","title":"MOJiTest JLPT真题","url":"https://test.mojidict.com/library?f=p1&path=%2F_%2Flibrary","category":"日文","sub":"日语学习","tags":[]},
+{"id":"https://space.bilibili.com/23097530/channel/series","title":"柏原崇内定妻子视频合集-哔哩哔哩视频","url":"https://space.bilibili.com/23097530/channel/series","category":"日文","sub":"日语学习","tags":[]},
+{"id":"https://jpnihon.com","title":"日本！日本语-日语能力考在线答题网站","url":"https://jpnihon.com/","category":"日文","sub":"日语学习","tags":[]},
+{"id":"http://www.jlpt.jp/cn","title":"日本语能力测试　JLPT","url":"http://www.jlpt.jp/cn/","category":"日文","sub":"日语学习","tags":[]},
+{"id":"https://res.wokanxing.info/jpgramma","title":"日语语法指南 | Learn Japanese","url":"https://res.wokanxing.info/jpgramma/","category":"日文","sub":"日语学习","tags":[]},
+{"id":"https://nekodict.com","title":"辞書 | 检索、记忆、学习日语","url":"https://nekodict.com/","category":"日文","sub":"日语学习","tags":[]},
+{"id":"https://test.u-biq.org","title":"Online Japanese Tests","url":"https://test.u-biq.org/","category":"日文","sub":"日语学习","tags":[]},
+{"id":"https://www.gavo.t.u-tokyo.ac.jp/ojad/zho/pages/home","title":"OJAD - 在線日語聲調辭典","url":"https://www.gavo.t.u-tokyo.ac.jp/ojad/zho/pages/home","category":"日文","sub":"日语学习","tags":[]},
+{"id":"https://cir.nii.ac.jp","title":"CiNii Research","url":"https://cir.nii.ac.jp/","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://researchmap.jp","title":"researchmap","url":"https://researchmap.jp/","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://jpsearch.go.jp","title":"Japan Search","url":"https://jpsearch.go.jp/","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://kaken.nii.ac.jp/ja/index","title":"KAKEN — 研究課題をさがす","url":"https://kaken.nii.ac.jp/ja/index/","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://irdb.nii.ac.jp","title":"学術機関リポジトリデータベース","url":"https://irdb.nii.ac.jp/","category":"日文","sub":"数据库","tags":[]},
+{"id":"http://shanben.ioc.u-tokyo.ac.jp","title":"東京大学 東洋文化研究所 漢籍善本全文影像資料庫","url":"http://shanben.ioc.u-tokyo.ac.jp/","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://app.toyobunko-lab.jp/s/main/item-sets-tree","title":"东洋文库Item Sets Tree","url":"https://app.toyobunko-lab.jp/s/main/item-sets-tree","category":"日文","sub":"数据库","tags":[]},
+{"id":"http://www.terada.law.kyoto-u.ac.jp/index_cn.htm","title":"寺田浩明の中国法制史研究ホームページ","url":"http://www.terada.law.kyoto-u.ac.jp/index_cn.htm","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://www.jacar.go.jp/?continueflag=5c0dc8fb74362409ddb7bfa4b82bb7ba","title":"アジア歴史資料センター","url":"https://www.jacar.go.jp/?continueFlag=5c0dc8fb74362409ddb7bfa4b82bb7ba","category":"日文","sub":"数据库","tags":[]},
+{"id":"http://124.33.215.236/db_select.html","title":"東洋文庫蔵書検索","url":"http://124.33.215.236/db_select.html","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://rmda.kulib.kyoto-u.ac.jp","title":"京都大學電子圖書館貴重資料畫像數據庫","url":"https://rmda.kulib.kyoto-u.ac.jp/","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://www.gakushuin.ac.jp/univ/rioc/vm/c04_kanseki/c0106_shozou.html","title":"学习院大学東洋文化研究所所蔵古典籍｜東アジア学バーチャルミュージアム","url":"https://www.gakushuin.ac.jp/univ/rioc/vm/c04_kanseki/c0106_shozou.html","category":"日文","sub":"数据库","tags":[]},
+{"id":"http://kanji.zinbun.kyoto-u.ac.jp/db-machine/shikoteiyo","title":"京都大學人文科學研究所在線版四庫提要","url":"http://kanji.zinbun.kyoto-u.ac.jp/db-machine/ShikoTeiyo/","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://da.lib.kobe-u.ac.jp/da/np/?lang=0","title":"神户大学附属图书馆报纸新闻文库","url":"https://da.lib.kobe-u.ac.jp/da/np/?lang=0","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://www.i-repository.net/il/meta_pub/g0000398tuldc","title":"東北大学デジタルコレクション簡易検索","url":"https://www.i-repository.net/il/meta_pub/G0000398tuldc","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://db2.sido.keio.ac.jp/kanseki","title":"トップ | 宮内庁書陵部収蔵漢籍集覧","url":"https://db2.sido.keio.ac.jp/kanseki/","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://repository.kulib.kyoto-u.ac.jp/collections/d1727905-df74-407b-9ea5-dd80b2ee1f42","title":"学術雑誌掲載論文等","url":"https://repository.kulib.kyoto-u.ac.jp/collections/d1727905-df74-407b-9ea5-dd80b2ee1f42","category":"日文","sub":"数据库","tags":[]},
+{"id":"http://hong.ioc.u-tokyo.ac.jp/list.php","title":"雙紅堂文庫全文影像資料庫","url":"http://hong.ioc.u-tokyo.ac.jp/list.php","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://www.jinbun-db.com/database","title":"人文系データベース構築事例のポータルサイト・データベース – 人文系データベース協議会","url":"https://www.jinbun-db.com/database","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://www.wul.waseda.ac.jp/kotenseki/about_en.html","title":"早稻田大学古典籍総合データベース","url":"https://www.wul.waseda.ac.jp/kotenseki/about_en.html","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://webarchives.tnm.jp/dlib/search","title":"東京国立博物館デジタルライブラリー","url":"https://webarchives.tnm.jp/dlib/search","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://www.kosho.or.jp","title":"日本の古本屋 / 全国1000店の古書店が出店、在庫700万冊から古書を探そう","url":"https://www.kosho.or.jp/","category":"日文","sub":"数据库","tags":[]},
+{"id":"https://www.iss.u-tokyo.ac.jp/mystaff/mn_e.html","title":"中林正树","url":"https://www.iss.u-tokyo.ac.jp/mystaff/mn_e.html","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://dl.ndl.go.jp","title":"国立国会図書館デジタルコレクション","url":"https://dl.ndl.go.jp/","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://toyo-bunko.or.jp","title":"公益財団法人 東洋文庫","url":"https://toyo-bunko.or.jp/","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://www.l.u-tokyo.ac.jp/~toyoshi","title":"東京大学東洋史学研究室","url":"https://www.l.u-tokyo.ac.jp/~toyoshi/","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://www.kawashimashin.com","title":"川島真研究室 – 東京大学総合文化研究科","url":"https://www.kawashimashin.com/","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://repository.kulib.kyoto-u.ac.jp/communities/8c3df335-8890-4b74-b6ae-292d830c16ea","title":"京都大学人文科学研究所附属現代中国研究センター研究報告","url":"https://repository.kulib.kyoto-u.ac.jp/communities/8c3df335-8890-4b74-b6ae-292d830c16ea","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"http://kanji.zinbun.kyoto-u.ac.jp/db-machine/toho/html/top.html","title":"東方學デジタル圖書館（京都大學）","url":"http://kanji.zinbun.kyoto-u.ac.jp/db-machine/toho/html/top.html","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://www.lib.kyushu-u.ac.jp/ja/publications_kyushu/shien","title":"史淵 | 九州大学附属図書館","url":"https://www.lib.kyushu-u.ac.jp/ja/publications_kyushu/shien","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://www.wul.waseda.ac.jp/kotenseki/index.html","title":"早稻田大学古典籍総合データベース","url":"https://www.wul.waseda.ac.jp/kotenseki/index.html","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://www.hi.u-tokyo.ac.jp","title":"東京大学史料編纂所","url":"https://www.hi.u-tokyo.ac.jp/","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://www.zinbun.kyoto-u.ac.jp/~rcmcc/index-gb.htm","title":"京都大学现代中国研究中心","url":"https://www.zinbun.kyoto-u.ac.jp/~rcmcc/index-gb.htm","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"http://www.kita.zinbun.kyoto-u.ac.jp","title":"京都大学東アジア人文情報学研究センター","url":"http://www.kita.zinbun.kyoto-u.ac.jp/","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://www.zinbun.kyoto-u.ac.jp","title":"京都大学人文科学研究所","url":"https://www.zinbun.kyoto-u.ac.jp/","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://ir.library.osaka-u.ac.jp/repo/ouka/all/?lang=0","title":"大阪大学学術情報庫OUKA","url":"https://ir.library.osaka-u.ac.jp/repo/ouka/all/?lang=0","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://www.yahoo.co.jp","title":"雅虎日本","url":"https://www.yahoo.co.jp/","category":"日文","sub":"","tags":[]},
+{"id":"https://db.history.go.kr/item/level.do?sort=levelid&dir=asc&start=1&limit=20&page=1&pre_page=1&setid=-1&totalcount=0&prevpage=0&prevlimit=&itemid=sa&types=o&synonym=off&chinesschar=on&brokerpaginginfo=&levelid=sa_049_0004&position=-1","title":"同文汇考文字版","url":"https://db.history.go.kr/item/level.do?sort=levelId&dir=ASC&start=1&limit=20&page=1&pre_page=1&setId=-1&totalCount=0&prevPage=0&prevLimit=&itemId=sa&types=o&synonym=off&chinessChar=on&brokerPagingInfo=&levelId=sa_049_0004&position=-1","category":"韩文","sub":"","tags":[]},
+{"id":"http://db.history.go.kr/law","title":"朝鲜时代法令资料数据库","url":"http://db.history.go.kr/law/","category":"韩文","sub":"","tags":[]},
+{"id":"http://db.history.go.kr/korea","title":"高丽史料数据库","url":"http://db.history.go.kr/KOREA/","category":"韩文","sub":"","tags":[]},
+{"id":"http://www.krpia.co.kr/product/main?plctid=plct00004966&is_simple_outauth=n&currentlocale=ko#none","title":"燕行录-Krpia","url":"http://www.krpia.co.kr/product/main?plctId=PLCT00004966&is_simple_outAuth=N&currentLocale=ko#none","category":"韩文","sub":"","tags":[]},
+{"id":"https://eadl.asia/home","title":"东亚数位图书馆","url":"https://eadl.asia/home/","category":"韩文","sub":"","tags":[]},
+{"id":"http://kyujanggak.snu.ac.kr/lang/ch/search/1_search_main.jsp","title":"韩国奎章阁原文资料库","url":"http://kyujanggak.snu.ac.kr/LANG/ch/search/1_search_main.jsp","category":"韩文","sub":"","tags":[]},
+{"id":"https://kyu.snu.ac.kr","title":"首尔大学奎章阁韩国学研究院","url":"https://kyu.snu.ac.kr/","category":"韩文","sub":"","tags":[]},
+{"id":"https://db.itkc.or.kr","title":"한국고전종합DB","url":"https://db.itkc.or.kr/","category":"韩文","sub":"","tags":[]},
+{"id":"https://kdp.aks.ac.kr","title":"韩国学资料统合平台","url":"https://kdp.aks.ac.kr/","category":"韩文","sub":"","tags":[]},
+{"id":"https://db.mkstudy.com/zh-tw","title":"韓國學綜合DB","url":"https://db.mkstudy.com/zh-tw/","category":"韩文","sub":"","tags":[]},
+{"id":"http://db.itkc.or.kr","title":"韩国经典DB","url":"http://db.itkc.or.kr/","category":"韩文","sub":"","tags":[]},
+{"id":"https://asianhistory.snu.ac.kr","title":"首尔大学东洋史学系","url":"https://asianhistory.snu.ac.kr/","category":"韩文","sub":"","tags":[]},
+{"id":"https://k-modernchina.com","title":"중국근현대사학회","url":"https://k-modernchina.com/","category":"韩文","sub":"","tags":[]},
+{"id":"https://zhuanlan.zhihu.com/p/30461015572","title":"(5 封私信) 【备考】首尔大学东洋史学专业部分论文名录(附中译) - 知乎","url":"https://zhuanlan.zhihu.com/p/30461015572","category":"韩文","sub":"","tags":[]},
+{"id":"https://lib.snu.ac.kr","title":"首尔大学图书馆","url":"https://lib.snu.ac.kr/","category":"韩文","sub":"","tags":[]},
+{"id":"https://manc.hu/zh","title":"Manc.hu - 首页","url":"https://manc.hu/zh","category":"满文","sub":"","tags":[]},
+{"id":"https://www.manjusa.com/forum.php","title":"满族在线-致力于打造专业的满族网络平台","url":"https://www.manjusa.com/forum.php","category":"满文","sub":"","tags":[]},
+{"id":"http://anakv.com/dict","title":"anaku在线满汉词典(manju nikan gisun i buleku i bithe)","url":"http://anakv.com/dict/","category":"满文","sub":"","tags":[]},
+{"id":"http://www.manchu.work/dicts/search","title":"gǔnqiāhān gunqiahan,ēnbō enbo,wǔjīnīng(g)ē wujining(g)e,duǒlgī duolgi,ǎijīgè aijige,diēriē dierie,ěwō ewo,bǎnjīnīng(g)ē banjining(g)e,ǎijī(gè) aiji(ge),guōrō guoro,, ᠮᠠᠨᠵᡠ, manchu, manju,search满语字典-搜索 Manchu 满语 ᠮᠠᠨᠵᡠ ᡤᡳᠰᡠᠨ manju gisun manchu.work","url":"http://www.manchu.work/dicts/search","category":"满文","sub":"","tags":[]},
+{"id":"http://hkuri.cneas.tohoku.ac.jp/project1/kdic/list?groupid=18","title":"言語資料検索/K-Dic(multipurpose)/Manchu","url":"http://hkuri.cneas.tohoku.ac.jp/project1/kdic/list?groupId=18","category":"满文","sub":"","tags":[]},
+{"id":"http://www.cndic.com/manchu.aspx","title":"www.CnDic.com - 中国在线词典、在线翻译门户网站","url":"http://www.cndic.com/manchu.aspx","category":"满文","sub":"","tags":[]},
+{"id":"http://i.manchu.work","title":"首页 - 满族空间","url":"http://i.manchu.work/","category":"满文","sub":"","tags":[]},
+{"id":"http://www.lnsdag.org.cn/lnsdaj/myxi/index.html","title":"日常满语三百句","url":"http://www.lnsdag.org.cn/lnsdaj/myxi/index.html","category":"满文","sub":"","tags":[]},
+{"id":"http://hkuri.cneas.tohoku.ac.jp","title":"栗林均词典","url":"http://hkuri.cneas.tohoku.ac.jp/","category":"满文","sub":"","tags":[]},
+{"id":"https://newarchive.ihp.sinica.edu.tw/phrase","title":"六部成語 | 明清檔案工作室","url":"https://newarchive.ihp.sinica.edu.tw/phrase/","category":"满文","sub":"","tags":[]},
+{"id":"http://dic.mglip.com/?from=www.mgl.site#/view2","title":"奥云词典","url":"http://dic.mglip.com/?from=www.mgl.site#/view2","category":"满文","sub":"","tags":[]},
+{"id":"https://www.douban.com/note/641306603/?_i=6601606g9u3z-2","title":"清朝六部常用名词满文解释","url":"https://www.douban.com/note/641306603/?_i=6601606g9U3Z-2","category":"满文","sub":"","tags":[]},
+{"id":"https://site.douban.com/125457/widget/notes/8016253","title":"—【满语资料】——— (豆瓣)","url":"https://site.douban.com/125457/widget/notes/8016253/","category":"满文","sub":"","tags":[]},
+{"id":"https://manchufoundation.org/en","title":"Manchu Foundation","url":"https://manchufoundation.org/en","category":"满文","sub":"","tags":[]},
+{"id":"https://digital.staatsbibliothek-berlin.de","title":"Digitalisierte Sammlungen der Staatsbibliothek zu Berlin: Startseite","url":"https://digital.staatsbibliothek-berlin.de/","category":"满文","sub":"","tags":[]},
+{"id":"https://www.manchustudiesgroup.org","title":"Manchu Studies Group – Resources for Manchu Studies","url":"https://www.manchustudiesgroup.org/","category":"满文","sub":"","tags":[]},
+{"id":"https://elcl.nankai.edu.cn/manchu-nmt","title":"Manchu-Mandarin NMT","url":"https://elcl.nankai.edu.cn/manchu-nmt","category":"满文","sub":"","tags":[]},
+{"id":"https://rchc.bnbu.edu.cn/m-fabrik","title":"滿文詞形→詞義 解析器","url":"https://rchc.bnbu.edu.cn/m-fabrik/","category":"满文","sub":"","tags":[]},
+{"id":"https://app.yinxiang.com/home.action?_sourcepage=kg6hiassoatimud9t65rg_yvrlz-1eyo3fqfqru0fynrl_1nukna4gh1t86pc1sp&__fp=d0iqveude1q3ywpvuidlz-tpr6i9jhx8&hpts=1728956208357&referralcode=ebcc-organic-yxbj&showswitchservice=false&usernameimmutable=false&rememberme=true&login=&login=%e7%99%bb%e5%bd%95&login=true&username=188*****800&hptsh=4%2fxrk3ubc%2fz45dq3puil6%2fmhtia%3d#n=94a8d249-edd6-482e-be0a-d6c82fbc60c8&s=s12&ses=4&sh=2&sds=5&","title":"印象笔记网页版","url":"https://app.yinxiang.com/Home.action?_sourcePage=Kg6hIasSoaTiMUD9T65RG_YvRLZ-1eYO3fqfqRu0fynRL_1nukNa4gH1t86pc1SP&__fp=d0IQVeuDE1Q3yWPvuidLz-TPR6I9Jhx8&hpts=1728956208357&referralCode=ebcc-organic-yxbj&showSwitchService=false&usernameImmutable=false&rememberMe=true&login=&login=%E7%99%BB%E5%BD%95&login=true&username=188*****800&hptsh=4%2FXRk3UbC%2Fz45Dq3puIL6%2FMhtiA%3D#n=94a8d249-edd6-482e-be0a-d6c82fbc60c8&s=s12&ses=4&sh=2&sds=5&","category":"学术工具","sub":"","tags":[]},
+{"id":"https://www.camscanner.com/files/holder","title":"扫描全能王 | 扫描文档、管理文档、同步文档、分享文档","url":"https://www.camscanner.com/files/holder","category":"学术工具","sub":"","tags":[]},
+{"id":"http://www.edu-bs.top","title":"论文岛图书馆一站式文献论文下载平台","url":"http://www.edu-bs.top/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://app.immersivetranslate.com/file","title":"沉浸式翻译 - 文档双语翻译 ： 一键翻译 PDF， ePub 电子书，字幕文件，txt文件","url":"https://app.immersivetranslate.com/file/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://www.xbgjw.com/fanti","title":"繁体字转换器 - 在线转换工具","url":"https://www.xbgjw.com/fanti","category":"学术工具","sub":"","tags":[]},
+{"id":"http://www.aies.cn","title":"在线繁体字转换工具","url":"http://www.aies.cn/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://www.deepl.com/translator","title":"DeepL翻译：全世界最准确的翻译","url":"https://www.deepl.com/translator","category":"学术工具","sub":"","tags":[]},
+{"id":"http://www.zdic.net","title":"汉典 zdic.net","url":"http://www.zdic.net/","category":"学术工具","sub":"","tags":[]},
+{"id":"http://www.shufazidian.com","title":"书法字典_书法_在线书法篆刻学习资料","url":"http://www.shufazidian.com/","category":"学术工具","sub":"","tags":[]},
+{"id":"http://www.ccamc.co/index.php","title":"古今文字集成 | 集古今文字释義、字形更革、音韻演變之大全","url":"http://www.ccamc.co/index.php","category":"学术工具","sub":"","tags":[]},
+{"id":"https://yomikatawa.com","title":"読み方は？","url":"https://yomikatawa.com/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://www.weblio.jp","title":"辞典・百科事典の検索サービス - Weblio辞書","url":"https://www.weblio.jp/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://cjjc.weblio.jp","title":"中国語辞書 - Weblio日中中日辞典","url":"https://cjjc.weblio.jp/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://sinocal.sinica.edu.tw","title":"中央研究院 兩千年中西曆轉換","url":"https://sinocal.sinica.edu.tw/","category":"学术工具","sub":"","tags":[]},
+{"id":"http://www.shiku.org","title":"中华诗库-诗歌资料|现代诗歌|当代诗歌|古典诗歌|诗词|唐诗|宋词|外国诗歌","url":"http://www.shiku.org/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://sou-yun.com/index.aspx","title":"搜韵-诗词门户网站","url":"https://sou-yun.com/index.aspx","category":"学术工具","sub":"","tags":[]},
+{"id":"https://www.lishichelun.com/calendar/switch","title":"公历农历转换器 - 中西历转换器 - 历史车轮","url":"https://www.lishichelun.com/calendar/switch","category":"学术工具","sub":"","tags":[]},
+{"id":"https://greasyfork.org/zh-cn/scripts?page=2","title":"用户脚本","url":"https://greasyfork.org/zh-CN/scripts?page=2","category":"学术工具","sub":"","tags":[]},
+{"id":"https://gitee.com/guangma/hiocr","title":"HiOCR: HiOCR 是一款面向新手的傻瓜式批量 OCR（文字识别）工具，专为零基础用户处理大量 PDF 文档和图片设计：拖入文件/文件夹即可自动排队，一键开始后全程可视化进度，识别完成自动导出 Markdown，无需学习复杂参数与命令。","url":"https://gitee.com/guangma/HiOCR","category":"学术工具","sub":"","tags":[]},
+{"id":"https://zhuanlan.zhihu.com/p/703492211","title":"清代顺治到宣统年号、公元、干支对照表 - 知乎","url":"https://zhuanlan.zhihu.com/p/703492211","category":"学术工具","sub":"","tags":[]},
+{"id":"https://www.clcindex.com","title":"中图分类号查询 | 中国图书馆分类法 | 中图法 | 中图分类号","url":"https://www.clcindex.com/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://www.canva.cn","title":"首页 - Canva可画","url":"https://www.canva.cn/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://www.i2ocr.com/zh/free-online-chinese-traditional-ocr","title":"免費繁體中文圖片轉文字 OCR ─ 線上從圖片擷取繁體中文","url":"https://www.i2ocr.com/zh/free-online-chinese-traditional-ocr","category":"学术工具","sub":"","tags":[]},
+{"id":"https://guji.yuncong-ai.com","title":"云聪古籍数字化平台_繁体竖版OCR在线识别软件-云聪OCR","url":"https://guji.yuncong-ai.com/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://tools.hanjihebi.com","title":"小工具实验室","url":"https://tools.hanjihebi.com/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://shenyandayi.com","title":"深言达意 – 找词找句","url":"https://shenyandayi.com/","category":"学术工具","sub":"","tags":[]},
+{"id":"https://www.nlc.cn/web/index.shtml","title":"中国国家图书馆 · 中国国家数字图书馆 · 国家典籍博物馆","url":"https://www.nlc.cn/web/index.shtml","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://read.nlc.cn/thematdatasearch/togujizt","title":"国家图书馆古籍特藏文献数字资源","url":"http://read.nlc.cn/thematDataSearch/toGujizt","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://read.nlc.cn/thematdatasearch/togujiindex","title":"中华古籍资源库（国家图书馆）","url":"http://read.nlc.cn/thematDataSearch/toGujiIndex","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://eresource.library.sh.cn:8080/lswx/lswx.jsp","title":"上海图书馆－历史文献服务平台","url":"http://eresource.library.sh.cn:8080/LSWX/lswx.jsp","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"https://rbook.ncl.edu.tw/nclsearch","title":"tw國家圖書館古籍與特藏文獻資源 -","url":"https://rbook.ncl.edu.tw/NCLSearch","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://lswx.tjl.tj.cn:8001","title":"天津图书馆","url":"http://lswx.tjl.tj.cn:8001/","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://ztancientbooks.zjlib.cn:8000","title":"浙江圖書館珍貴古籍數據庫","url":"http://ztancientbooks.zjlib.cn:8000/","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://njx.njcbs.cn/#/index","title":"南京历史文献数据库","url":"http://njx.njcbs.cn/#/index","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://www2.jslib.org.cn/was5/web/qrwj.htm","title":"南京图书馆藏清人文集全文影像数据库","url":"http://www2.jslib.org.cn/was5/web/qrwj.htm","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"https://www.library.sh.cn","title":"首页 - 上海图书馆","url":"https://www.library.sh.cn/","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://zjisa.zjlib.cn/home/zy_home.jsp","title":"浙江省公共图书馆资源服务门户","url":"http://zjisa.zjlib.cn/home/zy_home.jsp","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://www.lnlib.com","title":"辽宁省图书馆","url":"http://www.lnlib.com/","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://218.27.88.196:8081","title":"长春市图书馆特色库 首页","url":"http://218.27.88.196:8081/","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://new.library.hb.cn:10039/wps/portal/home/resource/!ut/p/a1/04_sj9cpykssy0xplmnmz0vmafgjzojnld0mdi28dbwstlycdqj9xy3cten9jny9ziekioeknn0dpuzmfqwm3annnaw8zx39vv2dliwnpm2i02-aazgaenifrh8fvolpbwafekwoya2nmmh0vaqawwpr4g!!/dl5/d5/l2dbisevz0fbis9nqseh/?zyflchecked={%27literature%27:%276,%27}","title":"湖北图书馆资源","url":"http://new.library.hb.cn:10039/wps/portal/Home/Resource/!ut/p/a1/04_Sj9CPykssy0xPLMnMz0vMAfGjzOJNLD0MDI28DbwsTLycDQJ9XY3CTEN9jNy9zIEKIoEKnN0dPUzMfQwM3ANNnAw8zX39vV2DLIwNPM2I02-AAzgaENIfrh8FVoLPBWAFeKwoyA2NMMh0VAQAWWPr4g!!/dl5/d5/L2dBISEvZ0FBIS9nQSEh/?zyflChecked={%27literature%27:%276,%27}","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"https://www.fjlib.net/jzpsch","title":"家族谱检索库_ 福建省图书馆","url":"https://www.fjlib.net/jzpsch/","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"https://www.hzlib.net/szzytszy/5010.htm","title":"杭州图书馆馆藏古籍数据库---杭州图书馆","url":"https://www.hzlib.net/szzytszy/5010.htm","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"https://primo.clcn.net.cn/primo_library/libweb/action/search.do?menuitem=0&fromtop=true&frompreferences=false&fromeshelf=false&vid=clcn","title":"北京市公共图书馆学术资源发现系统","url":"https://primo.clcn.net.cn/primo_library/libweb/action/search.do?menuitem=0&fromTop=true&fromPreferences=false&fromEshelf=false&vid=CLCN","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"https://s.fjlib.net:6443/interlibsso/main/main.jsp","title":"福建省图书馆-电子资源馆外访问系统","url":"https://s.fjlib.net:6443/interlibSSO/main/main.jsp","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://www2.jslib.org.cn/was5/web/hdb1.htm","title":"南京博物院稀见方志全文影像数据库","url":"http://www2.jslib.org.cn/was5/web/hdb1.htm","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"https://ccts.sinica.edu.tw/catalog/searches.php?formname=search&formaction=search&s_topic=","title":"北京圖書館「輿圖要錄」檢索系統","url":"https://ccts.sinica.edu.tw/catalog/searches.php?FormName=Search&FormAction=search&s_topic=","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"https://gj.tianyige.com.cn","title":"天一阁古籍数字化服务平台","url":"https://gj.tianyige.com.cn/","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://www.wshuaian.org/cyzddate/search.asp","title":"文史淮安 - 漕运总督数字资源资料库 - 数据查询","url":"http://www.wshuaian.org/cyzddate/search.asp","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://tpi.jllib.cn/jl/showview/jlshowview.aspx?dbcode=jlcsml","title":"南京地方文献基础资源库","url":"http://tpi.jllib.cn/JL/ShowView/JLShowView.aspx?dbcode=JLCSML","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"https://zszy.gslib.com.cn/toancientbookcensus","title":"甘肃省图书馆藏古籍书目","url":"https://zszy.gslib.com.cn/toAncientBookCensus","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"https://www.sclib.cn","title":"四川省图书馆","url":"https://www.sclib.cn/","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"https://www.macaudata.mo","title":"澳門虛擬圖書館","url":"https://www.macaudata.mo/","category":"全国图书馆档案馆","sub":"各地图书馆","tags":[]},
+{"id":"http://www.zjda.gov.cn","title":"浙江档案网","url":"http://www.zjda.gov.cn/","category":"全国图书馆档案馆","sub":"各地档案馆","tags":[]},
+{"id":"https://www.tjdag.gov.cn/zh_tjdag/index.html","title":"天津档案方志网","url":"https://www.tjdag.gov.cn/zh_tjdag/index.html","category":"全国图书馆档案馆","sub":"各地档案馆","tags":[]},
+{"id":"http://www.jlsda.cn/index.jsp","title":"吉林省档案信息网","url":"http://www.jlsda.cn/index.jsp","category":"全国图书馆档案馆","sub":"各地档案馆","tags":[]},
+{"id":"https://hljszw.org.cn/booklist/42/1","title":"黑龙江史志办数字方志","url":"https://hljszw.org.cn/booklist/42/1","category":"全国图书馆档案馆","sub":"各地档案馆","tags":[]},
+{"id":"http://www.cuhk.edu.hk/ics/21c/zh/issues","title":"《二十一世紀》雙月刊．香港中文大學","url":"http://www.cuhk.edu.hk/ics/21c/zh/issues/","category":"全国图书馆档案馆","sub":"港台杂志","tags":[]},
+{"id":"http://www.cuhk.edu.hk/ics/journal/chi/journal.html","title":"香港中文大学中国文化研究所学报","url":"http://www.cuhk.edu.hk/ics/journal/chi/journal.html","category":"全国图书馆档案馆","sub":"港台杂志","tags":[]},
+{"id":"http://hkinchippub.lib.cuhk.edu.hk/search.jsp","title":"香港中文期刊論文索引 (HKInChiP)","url":"http://hkinchippub.lib.cuhk.edu.hk/search.jsp","category":"全国图书馆档案馆","sub":"港台杂志","tags":[]},
+{"id":"http://ejournal.press.ntu.edu.tw/main.php","title":"台湾大学学术期刊资料库","url":"http://ejournal.press.ntu.edu.tw/main.php","category":"全国图书馆档案馆","sub":"港台杂志","tags":[]},
+{"id":"https://strongwindhk.com","title":"strongwindhk.com – 大风网站","url":"https://strongwindhk.com/","category":"全国图书馆档案馆","sub":"港台杂志","tags":[]},
+{"id":"https://ndltd.ncl.edu.tw/cgi-bin/gs32/gsweb.cgi/login?o=dwebmge","title":"臺灣博碩士論文知識加值系統：自由的博碩士學位論文全文資料庫","url":"https://ndltd.ncl.edu.tw/cgi-bin/gs32/gsweb.cgi/login?o=dwebmge","category":"全国图书馆档案馆","sub":"港台杂志","tags":[]},
+{"id":"https://kamatiam.org/author/kamatiam","title":"歷史學 柑仔店 – 歷史學柑仔店","url":"https://kamatiam.org/author/kamatiam/","category":"全国图书馆档案馆","sub":"港台杂志","tags":[]},
+{"id":"https://www.books.com.tw/web/books_bmidm_0408","title":"博客來-中文書>人文社科>歷史","url":"https://www.books.com.tw/web/books_bmidm_0408/","category":"全国图书馆档案馆","sub":"港台杂志","tags":[]}]}
+</script>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- 数据 ---------------- */
+  var seed = {cats: [], sites: []};
+  try { seed = JSON.parse(document.getElementById("seed").textContent); } catch(e){}
+  var cats = Array.isArray(seed.cats) ? seed.cats.slice() : [];
+  var sites = Array.isArray(seed.sites) ? seed.sites.slice() : [];
+
+  var LIVE = /^https?:$/.test(location.protocol);
+  var CN = ["一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五"];
+
+  /* ---------------- 状态 ---------------- */
+  var kw = "";
+  var multi = false;
+  var picked = Object.create(null);   // id -> true
+  var menuFor = null;
+
+  /* ---------------- 主题 ---------------- */
+  var THEMES = [
+    ["shuxiang", "书香", "#f6eeda"],
+    ["sujian",   "素笺", "#f9f8f4"],
+    ["moye",     "墨夜", "#17150f"],
+    ["qinglan",  "青岚", "#eef3f8"],
+    ["zhuqing",  "竹青", "#eef4e8"],
+    ["tangfen",  "棠粉", "#fbf1f2"]
+  ];
+  var THEME_KEY = "nav.theme";
+  var themeBox = document.getElementById("themes");
+
+  function applyTheme(name){
+    if (!THEMES.some(function(t){ return t[0] === name; })) name = "shuxiang";
+    document.documentElement.setAttribute("data-theme", name);
+    try { localStorage.setItem(THEME_KEY, name); } catch(e){}
+    Array.prototype.forEach.call(themeBox.children, function(b){
+      b.setAttribute("aria-current", b.dataset.theme === name ? "true" : "false");
+    });
+  }
+
+  THEMES.forEach(function(t){
+    var b = document.createElement("button");
+    b.className = "sw";
+    b.dataset.theme = t[0];
+    b.title = t[1];
+    b.style.background = t[2];
+    b.onclick = function(){ applyTheme(t[0]); };
+    themeBox.appendChild(b);
+  });
+  // 地址里带 ?theme=moye 可直接指定配色（方便存成不同主题的书签）
+  var urlTheme = (location.search.match(/[?&]theme=([a-z]+)/) || [])[1];
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch(e){}
+  applyTheme(urlTheme || savedTheme || "shuxiang");
+
+  /* ---------------- 工具 ---------------- */
+  function norm(s){ return String(s == null ? "" : s).toLowerCase(); }
+
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("show"); }, 1600);
+  }
+
+  function copy(text, what){
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta);
+      toast("已复制" + what);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ toast("已复制" + what); }, fallback);
+    } else { fallback(); }
+  }
+
+  /* ---------------- 匹配 ---------------- */
+  function matchSite(s, q){
+    if (!q) return true;
+    if (q.charAt(0) === "#") {
+      var c = q.slice(1).trim();
+      if (!c) return true;
+      return norm(s.category).indexOf(c) >= 0;
+    }
+    var hay = [s.title, s.url, s.category, s.sub, (s.tags || []).join(" ")].join(" ").toLowerCase();
+    return q.split(/\s+/).every(function(w){ return hay.indexOf(w) >= 0; });
+  }
+
+  /* ---------------- 分栏打包 ---------------- */
+  function columns(){
+    var w = window.innerWidth;
+    if (w >= 1440) return 5;
+    if (w >= 1160) return 4;
+    if (w >= 880) return 3;
+    if (w >= 620) return 2;
+    return 1;
+  }
+
+  // 切分成最小单元：同分类同子类的一串条目
+  function units(groups){
+    var out = [];
+    groups.forEach(function(g){
+      var cur = null, last = null;
+      g.items.forEach(function(s){
+        var sub = s.sub || "";
+        if (!cur || sub !== last) {
+          cur = {cat: g.cat, items: []};
+          out.push(cur);
+          last = sub;
+        }
+        cur.items.push(s);
+      });
+    });
+    return out;
+  }
+
+  // 把连续的单元切成 k 段，让最高的那栏尽量矮（经典 DP，单元数很少，够快）
+  function partition(list, k){
+    var n = list.length;
+    if (!n) return [];
+    k = Math.max(1, Math.min(k, n));
+    var pre = [0];
+    list.forEach(function(u, i){ pre.push(pre[i] + u.items.length); });
+    function span(i, j){ return pre[j] - pre[i]; }
+
+    var INF = 1e9, dp = [], cut = [];
+    for (var c = 0; c <= k; c++) {
+      dp.push(new Array(n + 1).fill(INF));
+      cut.push(new Array(n + 1).fill(0));
+    }
+    dp[0][0] = 0;
+    for (var c = 1; c <= k; c++) {
+      for (var j = 1; j <= n; j++) {
+        for (var i = 0; i < j; i++) {
+          if (dp[c - 1][i] >= INF) continue;
+          var v = Math.max(dp[c - 1][i], span(i, j));
+          if (v < dp[c][j]) { dp[c][j] = v; cut[c][j] = i; }
+        }
+      }
+    }
+    var res = [], j = n;
+    for (var c2 = k; c2 >= 1; c2--) { var i2 = cut[c2][j]; res.unshift(list.slice(i2, j)); j = i2; }
+    return res;
+  }
+
+  // 每栏内部把同分类的连续单元并回一张卡片；跨栏的同一分类标「（二）（三）」
+  function toCards(colUnits, partCount){
+    var cards = [];
+    colUnits.forEach(function(u){
+      var last = cards[cards.length - 1];
+      if (last && last.cat === u.cat) { last.items = last.items.concat(u.items); return; }
+      var part = partCount[u.cat] | 0;
+      cards.push({cat: u.cat, items: u.items.slice(), part: part});
+      partCount[u.cat] = part + 1;
+    });
+    return cards;
+  }
+
+  function layout(){
+    var gs = view();
+    var total = gs.reduce(function(a, g){ return a + g.items.length; }, 0);
+    var k = Math.min(columns(), Math.max(1, Math.ceil(total / 80)));
+    var cols = partition(units(gs), k);
+    var partCount = Object.create(null);
+    var out = [];
+    cols.forEach(function(colUnits){
+      if (!colUnits.length) return;
+      out.push(toCards(colUnits, partCount));
+    });
+    return out;
+  }
+
+  /* ---------------- 渲染 ---------------- */
+  var grid = document.getElementById("grid");
+  var emptyEl = document.getElementById("empty");
+
+  function makeRow(s, idx){
+    var a = document.createElement("a");
+    a.className = "row";
+    a.href = s.url;
+    a.dataset.id = s.id;
+    a.title = s.title + "\n" + s.url + (s.sub ? "\n" + s.sub : "");
+
+    var ck = document.createElement("input");
+    ck.type = "checkbox";
+    ck.className = "ck";
+    ck.tabIndex = -1;
+    if (picked[s.id]) { ck.checked = true; a.classList.add("picked"); }
+    ck.onclick = function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      if (ck.checked) { picked[s.id] = true; a.classList.add("picked"); }
+      else { delete picked[s.id]; a.classList.remove("picked"); }
+      syncBar();
+    };
+
+    var n = document.createElement("span");
+    n.className = "n";
+    n.textContent = idx;
+
+    var t = document.createElement("span");
+    t.className = "t";
+    t.textContent = s.title;
+
+    var u = document.createElement("span");
+    u.className = "u";
+    u.textContent = s.url.replace(/^https?:\/\//, "");
+
+    a.appendChild(ck); a.appendChild(n); a.appendChild(t); a.appendChild(u);
+
+    a.oncontextmenu = function(ev){
+      ev.preventDefault();
+      openMenu(ev.clientX, ev.clientY, s);
+    };
+    a.onclick = function(ev){
+      if (multi && ev.target !== ck) {
+        // 多选模式下单击行 = 切换勾选，不跳转
+        ev.preventDefault();
+        ck.checked = !ck.checked;
+        if (ck.checked) { picked[s.id] = true; a.classList.add("picked"); }
+        else { delete picked[s.id]; a.classList.remove("picked"); }
+        syncBar();
+      }
+    };
+    return a;
+  }
+
+  function makeCard(cat, items, ci, part){
+    var card = document.createElement("section");
+    card.className = "card";
+    card.dataset.cat = cat;
+
+    var h = document.createElement("div");
+    h.className = "ch";
+
+    var idx = document.createElement("span");
+    idx.className = "idx";
+    idx.textContent = CN[ci] || String(ci + 1);
+
+    var nm = document.createElement("span");
+    nm.className = "cname";
+    nm.textContent = part ? cat + "（" + (CN[part] || (part + 1)) + "）" : cat;
+    nm.title = cat;
+
+    var num = document.createElement("span");
+    num.className = "cnum";
+    num.textContent = items.length;
+
+    var all = document.createElement("button");
+    all.className = "all";
+    all.type = "button";
+    all.textContent = "全选";
+    all.onclick = function(ev){
+      ev.preventDefault();
+      if (!multi) setMulti(true);
+      items.forEach(function(s){ picked[s.id] = true; });
+      render();
+      syncBar();
+    };
+
+    h.appendChild(idx); h.appendChild(nm); h.appendChild(num); h.appendChild(all);
+    card.appendChild(h);
+
+    var list = document.createElement("div");
+    list.className = "cl";
+
+    var lastSub = "\u0000";
+    var n = 0;
+    items.forEach(function(s){
+      var sub = s.sub || "";
+      if (sub !== lastSub) {
+        lastSub = sub;
+        if (sub) {
+          var g = document.createElement("div");
+          g.className = "sg";
+          g.textContent = sub.replace(/\//g, " · ");
+          g.title = sub;
+          list.appendChild(g);
+        }
+      }
+      n += 1;
+      list.appendChild(makeRow(s, n));
+    });
+
+    card.appendChild(list);
+    return card;
+  }
+
+  function view(){
+    var q = kw.trim().toLowerCase();
+    var groups = [];
+    cats.forEach(function(cat){
+      var items = sites.filter(function(s){ return s.category === cat; });
+      if (q) items = items.filter(function(s){ return matchSite(s, q); });
+      if (items.length) groups.push({cat: cat, items: items});
+    });
+    // 数据里若有不在 cats 列表中的分类，补在末尾
+    var known = Object.create(null);
+    cats.forEach(function(c){ known[c] = 1; });
+    var extra = {};
+    sites.forEach(function(s){
+      if (!known[s.category]) {
+        if (!extra[s.category]) extra[s.category] = [];
+        extra[s.category].push(s);
+      }
+    });
+    Object.keys(extra).forEach(function(cat){
+      var items = extra[cat];
+      if (q) items = items.filter(function(s){ return matchSite(s, q); });
+      if (items.length) groups.push({cat: cat, items: items});
+    });
+    return groups;
+  }
+
+  var renderTimer = null;
+  function render(){
+    var groups = view();
+    var cols = layout();
+    // 只有在栏宽够（一到两栏）时才在右侧显示网址，窄栏里只留标题
+    document.body.classList.toggle("searching", !!kw.trim() && cols.length <= 2);
+    grid.textContent = "";
+
+    cols.forEach(function(colParts){
+      var col = document.createElement("div");
+      col.className = "col";
+      colParts.forEach(function(p){
+        var ci = cats.indexOf(p.cat);
+        col.appendChild(makeCard(p.cat, p.items, ci < 0 ? 99 : ci, p.part));
+      });
+      grid.appendChild(col);
+    });
+
+    emptyEl.hidden = groups.length > 0;
+
+    var total = groups.reduce(function(a, g){ return a + g.items.length; }, 0);
+    var st = document.getElementById("stat");
+    st.innerHTML = "";
+    var b1 = document.createElement("b"); b1.textContent = total;
+    var b2 = document.createElement("b"); b2.textContent = groups.length;
+    st.appendChild(document.createTextNode("共 "));
+    st.appendChild(b1);
+    st.appendChild(document.createTextNode(" 条 · "));
+    st.appendChild(b2);
+    st.appendChild(document.createTextNode(" 类"));
+    if (kw) st.appendChild(document.createTextNode(" · 已筛选"));
+    if (stateAt) st.appendChild(document.createTextNode(" · 数据 " + stateAt));
+  }
+
+  function rerenderSoon(){
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(render, 80);
+  }
+
+  /* ---------------- 搜索 ---------------- */
+  var input = document.getElementById("q");
+  var clr = document.getElementById("clr");
+
+  function setKw(v){
+    kw = v;
+    input.value = v;
+    clr.hidden = !v;
+    rerenderSoon();
+    if (kw.trim()) syncBar();
+  }
+
+  input.addEventListener("input", function(){
+    kw = input.value;
+    clr.hidden = !kw;
+    rerenderSoon();
+  });
+  input.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter") {
+      var first = grid.querySelector(".row");
+      if (first) { first.click(); }
+    } else if (ev.key === "Escape") {
+      setKw("");
+    }
+  });
+  clr.onclick = function(){ setKw(""); input.focus(); };
+  document.getElementById("go").onclick = function(){
+    var first = grid.querySelector(".row");
+    if (first) first.click();
+  };
+
+  document.addEventListener("keydown", function(ev){
+    var typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+    if ((ev.key === "/" && !typing) || ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k")) {
+      ev.preventDefault(); input.focus(); input.select();
+    } else if (ev.key === "Escape") {
+      if (document.body.classList.contains("drawer-open")) { closeDrawer(); return; }
+      hideMenu();
+      if (multi) setMulti(false);
+    }
+  });
+
+  /* ---------------- 多选 ---------------- */
+  var bar = document.getElementById("bar");
+  var selCount = document.getElementById("selCount");
+  var multiBtn = document.getElementById("multiBtn");
+
+  function pickedList(){
+    return sites.filter(function(s){ return picked[s.id]; });
+  }
+
+  function syncBar(){
+    var n = pickedList().length;
+    selCount.textContent = n;
+    bar.hidden = !(multi && n > 0);
+    if (multi) multiBtn.classList.add("on"); else multiBtn.classList.remove("on");
+  }
+
+  function setMulti(on){
+    multi = on;
+    document.body.classList.toggle("multi", on);
+    if (!on) {
+      picked = Object.create(null);
+      Array.prototype.forEach.call(grid.querySelectorAll(".row.picked"), function(r){
+        r.classList.remove("picked");
+        var ck = r.querySelector(".ck"); if (ck) ck.checked = false;
+      });
+      bar.hidden = true;
+    }
+    syncBar();
+    render();
+  }
+
+  multiBtn.onclick = function(){ setMulti(!multi); };
+
+  document.getElementById("selClear").onclick = function(){
+    picked = Object.create(null);
+    render(); syncBar();
+  };
+
+  document.getElementById("selOpen").onclick = function(){
+    var list = pickedList();
+    if (!list.length) return;
+    if (list.length > 8 && !confirm("要一次打开 " + list.length + " 个页面？\n浏览器可能拦截弹窗，需允许本页弹出窗口。")) return;
+    list.forEach(function(s){ window.open(s.url, "_blank", "noopener"); });
+    toast("已打开 " + list.length + " 个页面");
+  };
+
+  /* ---------------- 右键菜单 ---------------- */
+  var menu = document.getElementById("menu");
+
+  function hideMenu(){ menu.hidden = true; menuFor = null; }
+
+  function openMenu(x, y, s){
+    menuFor = s;
+    menu.textContent = "";
+    function item(label, fn){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.onclick = function(){ hideMenu(); fn(); };
+      menu.appendChild(b);
+    }
+    item("新标签页打开", function(){ window.open(s.url, "_blank", "noopener"); });
+    item("复制名称", function(){ copy(s.title, "名称"); });
+    item("复制网址", function(){ copy(s.url, "网址"); });
+    item("复制「名称 网址」", function(){ copy(s.title + "\t" + s.url, "两列"); });
+    menu.appendChild(document.createElement("hr"));
+    item("只看「" + s.category + "」", function(){ setKw("#" + s.category); });
+    if (s.sub) item("搜这个子类", function(){ setKw(s.sub.split("/").pop()); });
+
+    menu.hidden = false;
+    var r = menu.getBoundingClientRect();
+    var left = Math.min(x, window.innerWidth - r.width - 8);
+    var top = Math.min(y, window.innerHeight - r.height - 8);
+    menu.style.left = Math.max(6, left) + "px";
+    menu.style.top = Math.max(6, top) + "px";
+  }
+
+  document.addEventListener("click", function(ev){
+    if (!menu.hidden && !menu.contains(ev.target)) hideMenu();
+  });
+  window.addEventListener("resize", hideMenu);
+  window.addEventListener("scroll", hideMenu, true);
+
+  /* ---------------- 与 Chrome 的同步（只读） ---------------- */
+  var dot = document.getElementById("live");
+  var stateAt = "";
+  var lastVer = null;
+  var bootAt = Date.now();
+  var lastSig = "";
+
+  // 只判断"书签内容真的变了没有"，与读取时间、版本号都无关
+  function sigOf(list){
+    var h = 2166136261;
+    for (var i = 0; i < list.length; i++) {
+      var s = (list[i].id || "") + "\u0001" + (list[i].title || "") + "\u0001" + (list[i].url || "");
+      for (var k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = (h * 16777619) >>> 0; }
+    }
+    return h + ":" + list.length;
+  }
+
+  function setLive(on, text, title){
+    dot.className = "dot" + (on ? " live" : "");
+    dot.title = title || text || "";
+  }
+
+  function fetchState(){
+    return fetch("api/state", {cache: "no-store"}).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function(st){
+      if (st && st.error) throw new Error(st.error);
+      return st;
+    });
+  }
+
+  function applyState(st, quiet){
+    if (!st || !Array.isArray(st.sites)) return;
+    if (st.v && st.v === lastVer) return;
+    lastVer = st.v || String(Date.now());
+    var sig = sigOf(st.sites);
+    var changed = sig !== lastSig;
+    lastSig = sig;
+    sites = st.sites;
+    cats = Array.isArray(st.cats) && st.cats.length ? st.cats : cats;
+    stateAt = st.at || "";
+    render();
+    setLive(true, "已联机", "正在跟随 Chrome 书签：" + (st.root || "") + "　" + sites.length + " 条" + (st.at ? "\n最近读取 " + st.at : ""));
+    // 只有内容真的变了、且不是刚打开页面的那几秒，才提示
+    if (!quiet && changed && Date.now() - bootAt > 3000) {
+      toast("Chrome 书签有变动，已更新为 " + sites.length + " 条");
+    }
+  }
+
+  function poll(){
+    if (!LIVE) return;
+    if (document.hidden) { setTimeout(poll, 3000); return; }
+    fetchState().then(function(st){
+      applyState(st, false);
+      setTimeout(poll, 2200);
+    }).catch(function(){
+      setLive(false, "离线", "没连上本地同步服务，现在显示的是页面里存的那份数据。\n双击桌面「书签主页」可重新连上。");
+      setTimeout(poll, 5000);
+    });
+  }
+
+  function startSync(){
+    if (!LIVE) {
+      setLive(false, "离线副本", "这是直接打开文件的样子，不会跟随 Chrome；\n从 http://127.0.0.1:8731/bookmarks-nav.html 打开才会自动更新。");
+      return;
+    }
+    setLive(false, "连接中");
+    fetchState().then(function(st){
+      applyState(st, true);
+      setTimeout(poll, 2000);
+    }).catch(function(){
+      setLive(false, "离线", "没连上本地同步服务，现在显示的是页面里存的那份数据。");
+      setTimeout(poll, 4000);
+    });
+  }
+
+  /* ---------------- 页脚按钮 ---------------- */
+  document.getElementById("reload").onclick = function(){
+    if (LIVE) {
+      lastVer = null;
+      fetchState().then(function(st){ applyState(st, true); toast("已重新读取 " + sites.length + " 条"); })
+                   .catch(function(){ toast("没连上同步服务"); });
+    } else {
+      location.reload();
+    }
+  };
+
+  document.getElementById("helpBtn").onclick = function(){
+    alert(
+      "用法\n\n" +
+      "· 输入关键词：标题、网址、分类、子类一起搜，空格分开算「且」。\n" +
+      "· 输 # 开头：只看某一类，例如 #数据库。\n" +
+      "· 回车：打开筛出来的第一条。\n" +
+      "· / 或 Ctrl+K：跳到搜索框；Esc：清空或退出多选。\n" +
+      "· 右键条目：新标签页打开、复制名称或网址。\n" +
+      "· 多选模式：勾选多条后一次打开（浏览器需放行弹窗）。\n" +
+      "· 右上圆点：绿＝正在跟随 Chrome；灰＝离线，显示的是旧数据。\n\n" +
+      "这一版只读取 Chrome 书签，任何改动都不会写回 Chrome。"
+    );
+  };
+
+  /* ---------------- 前沿日报 ---------------- */
+  var DIG = {ok:false, items:[], latest:"", today:""};
+  var dPick = document.getElementById("dPick");
+  var dFrame = document.getElementById("dFrame");
+  var dRaw = document.getElementById("dRaw");
+
+  function fmtDate(d){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+    if (m) return m[1] + "年" + (+m[2]) + "月" + (+m[3]) + "日";
+    var w = /^(\d{4})-W(\d{2})$/.exec(d);
+    if (w) return w[1] + "年第" + (+w[2]) + "周";
+    return d || "";
+  }
+
+  function loadDigestList(){
+    if (!LIVE) return;
+    return fetch("api/digests", {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(d){
+      DIG = d || {ok:false};
+      dPick.innerHTML = (DIG.items || []).slice(0, 40).map(function(it){
+        return '<option value="' + it.d + '">' + fmtDate(it.d) + (it.kind === "week" ? " · 周报" : "") + "</option>";
+      }).join("");
+      if (DIG.latest) dPick.value = DIG.latest;
+      if (DIG.latest && document.body.classList.contains("drawer-open") && !dFrame.getAttribute("src")) {
+        showDigest(DIG.latest);
+      }
+      document.getElementById("btnDigest").title =
+        "中国近代史前沿日报 · 最新 " + (fmtDate(DIG.latest) || "（无）");
+    }).catch(function(){});
+  }
+
+  function showDigest(d){
+    if (!d) return;
+    dFrame.src = "digest/" + encodeURIComponent(d);
+    dRaw.href = "digest/" + encodeURIComponent(d);
+    dPick.value = d;
+  }
+
+  function openDrawer(){
+    if (!LIVE) { toast("日报要经由本地服务打开才能读"); return; }
+    document.body.classList.add("drawer-open");
+    document.getElementById("drawer").setAttribute("aria-hidden", "false");
+    if (DIG.latest) { showDigest(dPick.value || DIG.latest); return; }
+    loadDigestList().then(function(){
+      if (DIG.latest) { showDigest(DIG.latest); }
+      else { closeDrawer(); toast("没找到日报：检查工作台 data/frontier 目录"); }
+    }).catch(function(){
+      closeDrawer(); toast("读不到日报目录");
+    });
+  }
+
+  function closeDrawer(){
+    document.body.classList.remove("drawer-open");
+    document.getElementById("drawer").setAttribute("aria-hidden", "true");
+  }
+
+  document.getElementById("btnDigest").onclick = openDrawer;
+  document.getElementById("dClose").onclick = closeDrawer;
+  document.getElementById("dMask").onclick = closeDrawer;
+  dPick.onchange = function(){ showDigest(dPick.value); };
+
+  /* ---------------- 启动 ---------------- */
+  window.addEventListener("resize", function(){
+    clearTimeout(window._rz);
+    window._rz = setTimeout(render, 120);
+  });
+
+  // 地址里带 ?q=关键词 可直接带着筛选条件打开
+  var urlQ = (location.search.match(/[?&]q=([^&]*)/) || [])[1];
+  if (urlQ) {
+    try { kw = decodeURIComponent(urlQ.replace(/\+/g, " ")); } catch(e){ kw = urlQ; }
+    input.value = kw; clr.hidden = false;
+  }
+
+  render();
+  syncBar();
+  lastSig = sigOf(sites);
+  startSync();
+  loadDigestList();
+  setInterval(loadDigestList, 5 * 60 * 1000);
+})();
+</script>
+
+
+</body>
+</html>
