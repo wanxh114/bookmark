@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1796566058840535800-553105-377" lang="zh-CN">
+<html data-snap="1796566343009664100-553118-377" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -408,7 +408,7 @@
 
 <div class="daily" id="daily" hidden>
   <div class="daily-in">
-    <span class="d-tag">前沿日报</span>
+    <span class="d-tag" title="由 WorkBuddy 定时任务「中国近代史前沿日报」（每天 07:30）生成，落在工作台 09_工作台程序\data\frontier，出新一期后本页 1 分钟内自动跟上">前沿日报</span>
     <span class="d-date" id="dDate">—</span>
     <span class="d-line" id="dLine"></span>
     <button class="d-more" id="dMore">展开阅读 →</button>
@@ -1537,6 +1537,7 @@
 
   /* ============ 前沿日报（读工作台 data/frontier/） ============ */
   var DIG = {ok: false, items: [], latest: "", today: ""};
+  var DIG_STATIC = false;   // true = 没有本地服务，改读随页面一起发布的 digests/ 静态清单
   var dailyEl = document.getElementById("daily");
   var dDateEl = document.getElementById("dDate");
   var dLineEl = document.getElementById("dLine");
@@ -1554,9 +1555,21 @@
     return d || "";
   }
 
+  // 有本地服务走 /digest/<d>；线上静态版走同目录的 digests/<d>.html
+  function digestUrl(d){
+    return DIG_STATIC ? "digests/" + encodeURIComponent(d) + ".html"
+                      : "digest/" + encodeURIComponent(d);
+  }
+
+  // 今天是哪天（不依赖服务，静态版也能判断“今日一期出没出”）
+  function todayStr(){
+    var n = new Date(), p = function(v){ return (v < 10 ? "0" : "") + v; };
+    return n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate());
+  }
+
   // 从日报 HTML 里摘出「今日要点」的条数与第一条，用来做顶部那行提要
   function peekDigest(d){
-    return fetch("digest/" + encodeURIComponent(d), {cache: "no-store"})
+    return fetch(digestUrl(d), {cache: "no-store"})
       .then(function(r){ return r.ok ? r.text() : ""; })
       .then(function(html){
         if (!html) return {n: 0, first: ""};
@@ -1578,12 +1591,13 @@
     if (!DIG.ok || !DIG.latest) { dailyEl.hidden = true; return; }
     dailyEl.hidden = false;
     dDateEl.textContent = fmtDate(DIG.latest);
-    dDotEl.hidden = !DIG.today;
+    var isToday = DIG.latest === todayStr();
+    dDotEl.hidden = !isToday;
     dMoreEl.disabled = false;
     var same = dDateEl.getAttribute("data-d") === DIG.latest;
     dDateEl.setAttribute("data-d", DIG.latest);
-    if (!DIG.today) {
-      dLineEl.textContent = "今天还没有出新的一期，下面是最近一期";
+    if (!isToday) {
+      dLineEl.textContent = "今日一期还没生成（定时任务每天 07:30 跑），下面是最近一期";
       return;
     }
     if (same && dLineEl.getAttribute("data-loaded") === "1") return;
@@ -1598,33 +1612,55 @@
     });
   }
 
-  function loadDigestList(){
-    if (!LIVE) {
-      dailyEl.hidden = true;
-      document.getElementById("btnDigest").title = "日报要经由本地服务打开才能读（双击桌面「书签主页」）";
-      return;
-    }
-    return fetch("api/digests", {cache: "no-store"}).then(function(r){ return r.json(); }).then(function(d){
+  var prevLatest = "";
+  function applyDigestList(d){
       DIG = d || {ok: false};
       updateDigestBar();
       var opts = (DIG.items || []).slice(0, 40).map(function(it){
         return '<option value="' + esc(it.d) + '">' + esc(fmtDate(it.d)) + (it.kind === "week" ? " · 周报" : "") + "</option>";
       }).join("");
       dPickEl.innerHTML = opts;
-      if (DIG.latest) dPickEl.value = DIG.latest;
-      // 抽屉已经打开但还没内容（列表来得晚一点），补上
-      if (DIG.latest && document.body.classList.contains("drawer-open") && !dFrameEl.getAttribute("src")) {
-        showDigest(DIG.latest);
+
+      var fresh = DIG.latest || "";
+      var newIssue = !!fresh && fresh !== prevLatest;
+      prevLatest = fresh;
+      if (!fresh) return;
+
+      // 出新一期就重新跟随；用户自己挑过日期的，尊重他的选择
+      if (newIssue) dPickEl.removeAttribute("data-user");
+      var following = dPickEl.getAttribute("data-user") !== "1";
+      if (following) dPickEl.value = fresh;
+
+      var open = document.body.classList.contains("drawer-open");
+      // 抽屉开着：没内容就补，或者正跟随时碰上换期就跟过去
+      if (open && (newIssue ? following : !dFrameEl.getAttribute("src"))) {
+        showDigest(dPickEl.value || fresh);
       }
-    }).catch(function(){
+  }
+
+  function loadDigestList(){
+    if (!LIVE) {
       dailyEl.hidden = true;
-    });
+      document.getElementById("btnDigest").title = "日报要从书签主页（本地服务）或已发布的静态清单才能读";
+      return;
+    }
+    return fetch("api/digests", {cache: "no-store"})
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(d){ DIG_STATIC = false; applyDigestList(d); })
+      .catch(function(){
+        // 线上静态版没有 api，读随页面一起发布的 digests/index.json
+        return fetch("digests/index.json", {cache: "no-store"})
+          .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function(d){ DIG_STATIC = true; applyDigestList(d); })
+          .catch(function(){ dailyEl.hidden = true; });
+      });
   }
 
   function showDigest(d){
     if (!d) return;
-    dFrameEl.src = "digest/" + encodeURIComponent(d);
-    dRawEl.href = "digest/" + encodeURIComponent(d);
+    var u = digestUrl(d);
+    dFrameEl.src = u;
+    dRawEl.href = u;
     dPickEl.value = d;
   }
 
@@ -1651,7 +1687,7 @@
   dMoreEl.onclick = openDrawer;
   document.getElementById("dClose").onclick = closeDrawer;
   document.getElementById("dMask").onclick = closeDrawer;
-  dPickEl.onchange = function(){ showDigest(dPickEl.value); };
+  dPickEl.onchange = function(){ dPickEl.setAttribute("data-user", "1"); showDigest(dPickEl.value); };
 
   var searchEl = document.getElementById("search");
   var searchTimer;
@@ -1925,11 +1961,13 @@
     "双击桌面上的「书签主页」，它会自动把服务拉起来再打开本页。";
 
   function setSync(state, text, title){
+    var off = (state === "off" || state === "static");
     syncDot.className = "sync" + (state ? " " + state : "");
     syncText.textContent = text;
     syncDot.title = title || "";
-    // 断线时连标签页标题一起提示，页面放在后台也能一眼看见
-    document.title = (state === "off" || state === "static" ? "（离线）· " : "") + "我的书签 · 资料导航";
+    // 离线时不显示任何标志（徽标整块收起来，标签页标题也不加前缀）
+    syncDot.style.display = off ? "none" : "";
+    document.title = "我的书签 · 资料导航";
   }
 
   function showOffline(){
@@ -2015,7 +2053,9 @@
   render();
   startSync();
   loadDigestList();
-  setInterval(loadDigestList, 5 * 60 * 1000);
+  // 日报目录每 60 秒看一次（定时任务出新一期后 1 分钟内就跟上；页面在后台时先歇着）
+  setInterval(function(){ if (!document.hidden) loadDigestList(); }, 60 * 1000);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) loadDigestList(); });
 })();
 </script>
 </body>
