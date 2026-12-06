@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1796566343009664100-553118-377" lang="zh-CN">
+<html data-snap="1796597383289252100-552979-377" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -239,6 +239,18 @@
   .card.dragging::after{opacity:0}
   .card.dragging .acts{display:none}
   .cat.dragging{opacity:.4;background:var(--accent-soft);box-shadow:none}
+
+  /* ---------- 拖动排序：插入位置的反馈 ---------- */
+  .fav-grid a.card{cursor:grab}
+  body.is-dragging .fav-grid a.card{cursor:grabbing}
+  .card.drop-before,.card.drop-after{
+    background:var(--accent-soft);border-color:var(--accent);
+    transition:box-shadow .1s ease, background .1s ease;
+  }
+  .card.drop-before{box-shadow:inset 3px 0 0 0 var(--accent)}
+  .card.drop-after{box-shadow:inset -3px 0 0 0 var(--accent)}
+  /* 拖到栏尾空白处时，整栏给一圈提示 */
+  .grid.drop-end{box-shadow:inset 0 0 0 2px var(--accent-soft);border-radius:calc(var(--radius) + 4px)}
 
   /* ---------- 弹窗 ---------- */
   .mask{
@@ -912,7 +924,8 @@
   var activeCat = "全部";
   var query = "";
   var editingId = null;
-  var dragCard = null, dragCat = null, dragMoved = false;
+  var dragCard = null, dragCat = null, dragMoved = false, dragFromFav = false;
+  var dropMark = null;
 
   var PALETTE = {
     "数据库":          ["#a3402f", "#f8eae6", "▤"],
@@ -1343,10 +1356,9 @@
     }).join("");
 
     // 搜索时只显示子集，顺序不完整，禁用拖动
-    // 常用栏里的是副本，拖动会指向原始条目，容易误操作，同样禁用
+    // 常用栏本身允许栏内排序（只改先后，不改分类归属，也不动原条目）
     var canDrag = !query;
     [].forEach.call(app.querySelectorAll("a.card"), function(c){ c.draggable = canDrag; });
-    [].forEach.call(app.querySelectorAll(".fav-grid a.card"), function(c){ c.draggable = false; });
   }
 
   /* ============ 事件 ============ */
@@ -1438,30 +1450,58 @@
     if (!card || !card.draggable) return;
     dragCard = card;
     dragMoved = false;
+    // 记住这次拖动是不是发生在「常用」栏内部
+    dragFromFav = !!card.closest('.grid[data-favlist]');
     card.classList.add("dragging");
     document.body.classList.add("is-dragging");
     e.dataTransfer.effectAllowed = "move";
     try { e.dataTransfer.setData("text/plain", card.dataset.id); } catch(err){}
   });
 
+  // 插入位置的视觉反馈：目标卡片左侧/右侧点亮一条竖线
+  function clearDropMark(){
+    if (!dropMark) return;
+    dropMark.classList.remove("drop-before", "drop-after");
+    dropMark = null;
+    var g = app.querySelector(".grid.drop-end");
+    if (g) g.classList.remove("drop-end");
+  }
+  function setDropMark(el, after){
+    var cls = after ? "drop-after" : "drop-before";
+    if (dropMark === el && el.classList.contains(cls)) return;
+    clearDropMark();
+    dropMark = el;
+    el.classList.add(cls);
+  }
+
   app.addEventListener("dragover", function(e){
     if (!dragCard) return;
     var grid = e.target.closest(".grid");
-    // 常用栏是副本，不接受别的分类拖进来；但"常用"视图里允许组内排序
-    if (!grid || (grid.dataset.favlist && activeCat !== "常用")) return;
+    if (!grid) return;
+    var favGrid = !!grid.dataset.favlist;
+    // 常用栏只做栏内排序：别处的条目不能拖进来，常用栏的条目也不拖出去
+    if (favGrid !== dragFromFav) { clearDropMark(); return; }
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
+
     var over = e.target.closest("a.card");
-    if (!over) {
-      if (grid.lastElementChild !== dragCard) { grid.appendChild(dragCard); dragMoved = true; }
+    if (!over || over === dragCard) {
+      clearDropMark();
+      if (!over && grid.lastElementChild !== dragCard) {
+        grid.appendChild(dragCard);
+        dragMoved = true;
+        grid.classList.add("drop-end");        // 落在栏尾：整栏提示一下
+      }
       return;
     }
-    if (over === dragCard) return;
+
     var r = over.getBoundingClientRect();
     var after;
     if (e.clientY > r.bottom - 6) after = true;
     else if (e.clientY < r.top + 6) after = false;
     else after = e.clientX > r.left + r.width / 2;
+
+    setDropMark(over, after);
     if (after) {
       if (over.nextElementSibling !== dragCard) { over.after(dragCard); dragMoved = true; }
     } else if (over.previousElementSibling !== dragCard) {
@@ -1474,16 +1514,27 @@
   app.addEventListener("dragend", function(){
     if (!dragCard) return;
     var moved = dragMoved;
+    var fromFav = dragFromFav;
     dragCard.classList.remove("dragging");
-    dragCard = null; dragMoved = false;
+    dragCard = null; dragMoved = false; dragFromFav = false;
+    clearDropMark();
     document.body.classList.remove("is-dragging");
     if (moved) {
-      commitOrder();
+      if (fromFav) commitFavOrder(); else commitOrder();
       persist();
       render();
       toast("顺序已保存");
     }
   });
+
+  // 常用栏内部的排序：只写回 ov.fav 的先后，不碰任何条目的分类
+  function commitFavOrder(){
+    if (query) return;                       // 搜索过滤时 DOM 不完整，不据此重排
+    var g = app.querySelector(".grid[data-favlist]");
+    if (!g) return;
+    var ids = [].map.call(g.querySelectorAll("a.card"), function(c){ return c.dataset.id; });
+    if (ids.length) ov.fav = ids;
+  }
 
   function commitOrder(){
     // 常用栏里拖动：只调整常用自己的先后，不动分类归属
