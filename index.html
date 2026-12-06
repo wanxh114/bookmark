@@ -1972,8 +1972,8 @@
 
   function showOffline(){
     var t = lastSyncText();
-    setSync("static", "离线" + (t ? " · " + t.replace(/^数据停在 /, "") : ""),
-      OFFLINE_TIP + (t ? "\n" + t : ""));
+    // 不再显示「离线」标志：徽标整块收起，文字留空，只把说明放进悬停提示
+    setSync("static", "", OFFLINE_TIP + (t ? "\n" + t : ""));
   }
 
   function sigOf(list){
