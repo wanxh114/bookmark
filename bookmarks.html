@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1796597383289252100-552979-377" lang="zh-CN">
+<html data-snap="1796693824628321000-553119-377" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,6 +15,10 @@
     --line-2:#d8d1c3;
     --accent:#a3402f;
     --accent-soft:#f8ebe7;
+    /* 多色配色的后两色：没选时与主色一致，界面观感不变 */
+    --accent2:#a3402f;
+    --accent2-soft:#f8ebe7;
+    --accent3:#a3402f;
     --radius:13px;
     --shadow-sm:0 1px 2px rgba(30,27,22,.05);
     --shadow-md:0 2px 4px rgba(30,27,22,.05), 0 14px 28px -16px rgba(30,27,22,.22);
@@ -35,6 +39,10 @@
     background:
       radial-gradient(900px 420px at 12% -8%, rgba(163,64,47,.055), transparent 70%),
       radial-gradient(700px 380px at 92% 4%, rgba(63,93,122,.05), transparent 70%);
+    /* 上面是保底色；支持 color-mix 时让两团光晕跟随主色与辅助色 */
+    background:
+      radial-gradient(900px 420px at 12% -8%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
+      radial-gradient(700px 380px at 92% 4%, color-mix(in srgb, var(--accent2) 6%, transparent), transparent 70%);
   }
 
   /* ---------- 顶栏 ---------- */
@@ -54,7 +62,7 @@
     font-family:"Source Han Serif SC","Noto Serif SC","Songti SC",SimSun,serif;
     font-size:19px;font-weight:600;letter-spacing:.06em;
   }
-  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;transform:translateY(-3px)}
+  .brand .dot{width:7px;height:7px;border-radius:50%;background:var(--accent3);display:inline-block;transform:translateY(-3px)}
   .brand .count{font-size:12px;color:var(--ink-3);letter-spacing:.02em}
 
   /* 同步状态小标签 */
@@ -122,8 +130,9 @@
     transition:background .14s,color .14s;
   }
   .cat:hover{background:rgba(30,27,22,.045)}
-  .cat.on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
+  .cat.on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm), inset 3px 0 0 -1px var(--accent2)}
   .cat .em{width:17px;text-align:center;font-size:13px;opacity:.85}
+  .cat.on .em{color:var(--accent2)}
   .cat .n{margin-left:auto;font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
   .cat.on .n{color:var(--accent)}
   .side-sep{height:1px;background:var(--line);margin:14px 10px}
@@ -320,7 +329,62 @@
   }
   .d-more:hover{text-decoration:underline}
   .d-more:disabled{color:var(--ink-3);cursor:default;text-decoration:none}
-  .btn .ndot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+  .btn .ndot{width:6px;height:6px;border-radius:50%;background:var(--accent3);display:inline-block}
+
+  /* ---------- 界面配色（多选） ---------- */
+  .modal.pal{max-width:566px}
+  .pal-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+  .pal-head h3{margin-bottom:0}
+  .pal-count{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .pal-hint{font-size:12.5px;color:var(--ink-3);line-height:1.65;margin-bottom:15px}
+  .pal-hint b{color:var(--ink-2);font-weight:600}
+  .pal-slots{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}
+  .pal-slot{
+    flex:1 1 0;min-width:0;display:flex;align-items:center;gap:7px;
+    padding:8px 9px;border:1px dashed var(--line-2);border-radius:10px;
+    background-color:transparent;background-repeat:no-repeat;
+    background-position:9px 50%;background-size:16px 16px;
+    color:var(--ink-3);font-family:inherit;font-size:12px;
+    text-align:left;cursor:default;
+  }
+  .pal-slot.filled{
+    /* 色块用背景绘制，不依赖子元素尺寸，避免被 flex 拉伸 */
+    padding-left:32px;
+    background-color:var(--panel);
+    background-image:linear-gradient(var(--swc,transparent),var(--swc,transparent));
+    border-style:solid;border-color:var(--line);cursor:pointer;
+    transition:border-color .14s,box-shadow .14s;
+  }
+  .pal-slot.filled:hover{border-color:var(--line-2);box-shadow:var(--shadow-sm)}
+  .pal-slot .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+  .pal-slot .nm.dim{color:var(--ink-3)}
+  .pal-slot .role{flex-shrink:0;font-size:10.5px;letter-spacing:.04em;color:var(--ink-3)}
+  .pal-slot .x{flex-shrink:0;font-size:11px;color:var(--ink-3)}
+  .pal-slot.filled:hover .x{color:var(--accent)}
+  .pal-note{font-size:11.5px;color:var(--ink-3);margin-bottom:15px;min-height:16px}
+  .pal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:10px;margin-bottom:20px}
+  .pal-chip{
+    position:relative;display:flex;flex-direction:column;gap:6px;
+    padding:7px 7px 6px;border:1px solid var(--line);border-radius:10px;
+    background:var(--panel);font-family:inherit;text-align:left;cursor:pointer;
+    transition:border-color .14s,box-shadow .14s,transform .14s;
+  }
+  .pal-chip:hover{transform:translateY(-1px);border-color:var(--line-2);box-shadow:var(--shadow-sm)}
+  .pal-chip .bar{height:25px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07)}
+  .pal-chip .t{font-size:11.5px;color:var(--ink-2);letter-spacing:.02em}
+  .pal-chip.on{border-color:var(--ink-2);box-shadow:0 0 0 2px var(--accent-soft)}
+  .pal-chip.on .t{color:var(--ink);font-weight:600}
+  .pal-chip .ord{
+    position:absolute;top:-7px;right:-7px;width:19px;height:19px;border-radius:50%;
+    background:var(--accent);color:#fff;font-size:11px;font-weight:600;
+    display:grid;place-items:center;box-shadow:0 1px 3px rgba(30,27,22,.28);
+  }
+  .pal-chip:focus-visible,.pal-slot:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (max-width:560px){
+    .pal-slots{flex-wrap:wrap}
+    .pal-slot{flex:1 1 100%}
+    .pal-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+  }
 
   /* 日报抽屉 */
   .dmask{
@@ -412,6 +476,7 @@
       <button class="btn primary" id="btnAdd"><span>＋</span><span class="lb">添加</span></button>
       <button class="btn" id="btnImport" title="导入浏览器导出的书签 HTML 文件"><span>⇩</span><span class="lb">导入书签</span></button>
       <button class="btn" id="btnBackup" title="导出 JSON 备份"><span>⇧</span><span class="lb">备份</span></button>
+      <button class="btn" id="btnPalette" title="界面配色（可多选，确认后应用）"><span>◑</span><span class="lb">配色</span></button>
       <button class="btn" id="btnRestore" title="从 JSON 备份恢复"><span>↺</span></button>
       <button class="btn" id="btnSnapshot" title="把当前数据打包成一个新的 HTML 文件"><span>⤓</span><span class="lb">生成独立页</span></button>
     </div>
@@ -469,6 +534,24 @@
       <button class="btn del" id="btnDel" style="display:none">删除</button>
       <button class="btn" id="btnCancel">取消</button>
       <button class="btn primary" id="btnSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="palMask">
+  <div class="modal pal" role="dialog" aria-modal="true" aria-labelledby="palTitle">
+    <div class="pal-head">
+      <h3 id="palTitle">界面配色</h3>
+      <span class="pal-count" id="palCount">尚未选择</span>
+    </div>
+    <p class="pal-hint">可同时选中多个：<b>第 1 个作主色</b>（按钮、链接、强调），<b>第 2 个作辅助色</b>（分类图标、背景光晕），<b>第 3 个作点缀色</b>（标题圆点、小红点）。点色块可选中或取消，点上方已选色块也能取消；只有按「应用」才会保存。</p>
+    <div class="pal-slots" id="palSlots"></div>
+    <div class="pal-note" id="palNote"></div>
+    <div class="pal-grid" id="palGrid"></div>
+    <div class="modal-foot">
+      <button class="btn del" id="palReset">恢复默认</button>
+      <button class="btn" id="palCancel">取消</button>
+      <button class="btn primary" id="palApply">应用</button>
     </div>
   </div>
 </div>
@@ -1754,6 +1837,7 @@
     if (e.key === "/" && !typing) { e.preventDefault(); searchEl.focus(); }
     if (e.key === "Escape") {
       if (document.body.classList.contains("drawer-open")) { closeDrawer(); return; }
+      if (document.getElementById("palMask").classList.contains("open")) { palClose(true); return; }
       if (document.getElementById("mask").classList.contains("open")) closeModal();
       else if (typing) { searchEl.value = ""; query = ""; render(); searchEl.blur(); }
       else { activeCat = "全部"; render(); }
@@ -2098,7 +2182,158 @@
     });
   }
 
+  /* ============ 界面配色（多选） ============ */
+  var PAL_KEY = "bm.palette.v1";
+  var PAL_MAX = 3;
+  var PAL_ROLE = ["主色", "辅助色", "点缀色"];
+  var PAL = [
+    {n:"朱砂", c:"#a3402f"}, {n:"枣红", c:"#8c2f3f"}, {n:"橘红", c:"#b5532b"},
+    {n:"赭石", c:"#8a5a2b"}, {n:"藤黄", c:"#a8761c"}, {n:"松绿", c:"#2f6b4f"},
+    {n:"竹青", c:"#4a6b3a"}, {n:"铜绿", c:"#4f7a6a"}, {n:"石青", c:"#2f6f8f"},
+    {n:"靛青", c:"#2f4f7f"}, {n:"藏蓝", c:"#22335c"}, {n:"灰蓝", c:"#55657a"},
+    {n:"紫檀", c:"#6b3a5b"}, {n:"藕荷", c:"#8a6a8f"}, {n:"墨黑", c:"#33302b"}
+  ];
+  var palPicks = [], palBackup = null;
+
+  function palValid(h){ return /^#[0-9a-f]{6}$/i.test(String(h)); }
+  function palHex(h){
+    h = String(h || "").replace("#", "");
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  /* 与白混合出同色系的浅底，供 --accent-soft 用 */
+  function palSoft(hex, k){
+    var r = palHex(hex).map(function(v){ return Math.round(v + (255 - v) * k); });
+    return "rgb(" + r.join(",") + ")";
+  }
+  function palName(hex){
+    var hit = PAL.filter(function(p){ return p.c.toLowerCase() === String(hex).toLowerCase(); })[0];
+    return hit ? hit.n : "自定义";
+  }
+
+  function palLoad(){
+    var a = [];
+    try { a = JSON.parse(localStorage.getItem(PAL_KEY) || "[]"); } catch(e){ a = []; }
+    palPicks = Array.isArray(a) ? a.filter(palValid).slice(0, PAL_MAX) : [];
+  }
+
+  /* 写进 CSS 变量；save 为真才落盘 */
+  function palApply(picks, save){
+    var root = document.documentElement;
+    var keys = ["--accent", "--accent-soft", "--accent2", "--accent2-soft", "--accent3"];
+    if (!picks.length){
+      keys.forEach(function(k){ root.style.removeProperty(k); });
+    } else {
+      var a = picks[0], b = picks[1] || a, c = picks[2] || b;
+      root.style.setProperty("--accent", a);
+      root.style.setProperty("--accent-soft", palSoft(a, .10));
+      root.style.setProperty("--accent2", b);
+      root.style.setProperty("--accent2-soft", palSoft(b, .10));
+      root.style.setProperty("--accent3", c);
+    }
+    if (save){
+      try {
+        if (picks.length) localStorage.setItem(PAL_KEY, JSON.stringify(picks));
+        else localStorage.removeItem(PAL_KEY);
+      } catch(e){}
+    }
+  }
+
+  var palMask    = document.getElementById("palMask"),
+      palSlotsEl = document.getElementById("palSlots"),
+      palGridEl  = document.getElementById("palGrid"),
+      palNoteEl  = document.getElementById("palNote"),
+      palCountEl = document.getElementById("palCount");
+
+  /* 已选区与色卡由同一份 palPicks 渲染，序号、勾选、计数永远一致 */
+  function palRender(){
+    var h = "", i;
+    for (i = 0; i < PAL_MAX; i++){
+      var c = palPicks[i];
+      if (c){
+        h += '<button type="button" class="pal-slot filled" data-unpick="' + i + '" style="--swc:' + c + '"'
+           +   ' title="取消「' + esc(palName(c)) + '」">'
+           +   '<span class="nm">' + esc(palName(c)) + '</span>'
+           +   '<span class="role">' + PAL_ROLE[i] + '</span>'
+           +   '<span class="x">✕</span></button>';
+      } else {
+        h += '<button type="button" class="pal-slot" data-empty="1" tabindex="-1">'
+           +   '<span class="nm dim">未选</span>'
+           +   '<span class="role">' + PAL_ROLE[i] + '</span></button>';
+      }
+    }
+    palSlotsEl.innerHTML = h;
+
+    palGridEl.innerHTML = PAL.map(function(p){
+      var k = palPicks.indexOf(p.c), on = k >= 0;
+      return '<button type="button" class="pal-chip' + (on ? " on" : "") + '" data-pick="' + p.c + '"'
+           +   ' aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(p.n) + '">'
+           +   (on ? '<span class="ord">' + (k + 1) + '</span>' : '')
+           +   '<span class="bar" style="background:' + p.c + '"></span>'
+           +   '<span class="t">' + esc(p.n) + '</span></button>';
+    }).join("");
+
+    palCountEl.textContent = palPicks.length ? "已选 " + palPicks.length + " 个" : "尚未选择";
+    palNoteEl.textContent = !palPicks.length
+      ? "不选任何颜色，界面就用默认的朱砂配色。"
+      : palPicks.length >= PAL_MAX
+        ? "已选满 3 个；想换色先取消一个。"
+        : "已即时预览。还可再选 " + (PAL_MAX - palPicks.length) + " 个，或直接按「应用」保存。";
+  }
+
+  function palToggle(c){
+    var k = palPicks.indexOf(c);
+    if (k >= 0) palPicks.splice(k, 1);
+    else if (palPicks.length >= PAL_MAX){ palNoteEl.textContent = "最多选 3 个，请先取消一个。"; return; }
+    else palPicks.push(c);
+    palApply(palPicks, false);
+    palRender();
+  }
+
+  function palOpen(){
+    palLoad();
+    palBackup = palPicks.slice();
+    palRender();
+    palApply(palPicks, false);
+    palMask.classList.add("open");
+  }
+  /* restore 为真：把预览撤回，回到打开面板前的配色 */
+  function palClose(restore){
+    if (restore && palBackup){ palPicks = palBackup.slice(); palApply(palPicks, false); }
+    palBackup = null;
+    palMask.classList.remove("open");
+  }
+
+  document.getElementById("btnPalette").onclick = palOpen;
+  document.getElementById("palCancel").onclick = function(){ palClose(true); };
+  document.getElementById("palApply").onclick = function(){
+    palApply(palPicks, true);
+    var names = palPicks.map(palName);
+    palBackup = null;
+    palMask.classList.remove("open");
+    toast(names.length ? "配色已应用：" + names.join(" · ") : "已恢复默认配色");
+  };
+  document.getElementById("palReset").onclick = function(){
+    palPicks = [];
+    palApply(palPicks, false);
+    palRender();
+  };
+  palMask.addEventListener("click", function(e){ if (e.target === palMask) palClose(true); });
+  palSlotsEl.addEventListener("click", function(e){
+    var b = e.target.closest("[data-unpick]");
+    if (!b) return;
+    palPicks.splice(Number(b.getAttribute("data-unpick")), 1);
+    palApply(palPicks, false);
+    palRender();
+  });
+  palGridEl.addEventListener("click", function(e){
+    var b = e.target.closest("[data-pick]");
+    if (b) palToggle(b.getAttribute("data-pick"));
+  });
+
   /* ============ 启动 ============ */
+  palLoad();
+  palApply(palPicks, false);
   load();
   lastSig = sigOf(seedSites);
   render();
