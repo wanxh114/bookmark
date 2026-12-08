@@ -19,6 +19,15 @@
     --accent2:#a3402f;
     --accent2-soft:#f8ebe7;
     --accent3:#a3402f;
+    /* 背景配置：颜色走 --bg，图片走 --page-bg-image，顶栏跟随颜色 */
+    --topbar-bg:rgba(246,244,239,.88);
+    --page-bg-image:none;
+    --page-bg-size:auto;
+    --input-bg:#fff;
+    --daily-bg:linear-gradient(180deg,#fbf7ec,#f7f2e4);
+    --tag-ink:#8a5f22;
+    --tag-bg:#fdf9ee;
+    --tag-line:#e2d3b3;
     --radius:13px;
     --shadow-sm:0 1px 2px rgba(30,27,22,.05);
     --shadow-md:0 2px 4px rgba(30,27,22,.05), 0 14px 28px -16px rgba(30,27,22,.22);
@@ -26,7 +35,12 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
   body{
-    background:var(--bg);
+    background-color:var(--bg);
+    background-image:var(--page-bg-image,none);
+    background-size:var(--page-bg-size,auto);
+    background-position:center;
+    background-repeat:no-repeat;
+    background-attachment:fixed;
     color:var(--ink);
     font-family:"Inter","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
     font-size:14px;
@@ -48,7 +62,7 @@
   /* ---------- 顶栏 ---------- */
   .topbar{
     position:sticky;top:0;z-index:40;
-    background:rgba(246,244,239,.88);
+    background:var(--topbar-bg,rgba(246,244,239,.88));
     backdrop-filter:saturate(180%) blur(14px);
     -webkit-backdrop-filter:saturate(180%) blur(14px);
     border-bottom:1px solid var(--line);
@@ -284,7 +298,7 @@
     border-radius:8px;background:var(--bg);color:var(--ink);
     font-size:13.5px;font-family:inherit;outline:none;transition:all .16s;
   }
-  .field input:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+  .field input:focus{border-color:var(--accent);background:var(--input-bg,#fff);box-shadow:0 0 0 3px var(--accent-soft)}
   .field .chk{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--ink-2);cursor:pointer;margin:0}
   .field .chk input{width:15px;height:15px;padding:0;margin:0;accent-color:#b0803a;cursor:pointer;flex-shrink:0}
   .modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
@@ -305,7 +319,7 @@
 
   /* ---------- 前沿日报（工作台 frontier/） ---------- */
   .daily{
-    background:linear-gradient(180deg,#fbf7ec,#f7f2e4);
+    background:var(--daily-bg);
     border-bottom:1px solid var(--line);position:relative;z-index:1;
   }
   .daily-in{
@@ -314,8 +328,8 @@
   }
   .d-tag{
     font-family:"Source Han Serif SC","Noto Serif SC","Songti SC",SimSun,serif;
-    font-size:11.5px;letter-spacing:.14em;color:#8a5f22;
-    border:1px solid #e2d3b3;background:#fdf9ee;border-radius:4px;padding:1px 7px;
+    font-size:11.5px;letter-spacing:.14em;color:var(--tag-ink);
+    border:1px solid var(--tag-line);background:var(--tag-bg);border-radius:4px;padding:1px 7px;
     white-space:nowrap;flex-shrink:0;
   }
   .d-date{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;white-space:nowrap;flex-shrink:0}
@@ -385,6 +399,35 @@
     .pal-slot{flex:1 1 100%}
     .pal-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
   }
+  /* 背景色 / 背景图 */
+  .pal-sec{border-top:1px solid var(--line);padding-top:13px;margin-bottom:14px}
+  .pal-sec-t{font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:9px;letter-spacing:.03em}
+  .pal-bg-swatches{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+  .pal-bg-sw{
+    width:26px;height:26px;border-radius:7px;border:1px solid var(--line-2);cursor:pointer;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);transition:box-shadow .14s,transform .14s;
+  }
+  .pal-bg-sw:hover{transform:translateY(-1px)}
+  .pal-bg-sw.on{box-shadow:0 0 0 2px var(--accent)}
+  .pal-bg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pal-bg-row input[type=color]{
+    width:40px;height:32px;padding:2px;border:1px solid var(--line-2);border-radius:7px;
+    background:var(--panel);cursor:pointer;
+  }
+  .pal-bg-row input[type=text],.pal-bg-row select{
+    height:32px;border:1px solid var(--line-2);border-radius:7px;
+    background:var(--input-bg,#fff);color:var(--ink);
+    padding:0 9px;font-family:inherit;font-size:12.5px;outline:none;
+  }
+  .pal-bg-row input[type=text]{flex:1 1 150px;min-width:0}
+  .pal-bg-row input[type=text]:focus,.pal-bg-row select:focus{border-color:var(--accent)}
+  .pal-mini{
+    height:32px;padding:0 10px;border:1px solid var(--line-2);border-radius:7px;
+    background:var(--panel);color:var(--ink-2);font-family:inherit;font-size:12px;cursor:pointer;
+  }
+  .pal-mini:hover{border-color:var(--accent);color:var(--accent)}
+  .pal-tip{font-size:11.5px;color:var(--ink-3);line-height:1.6;margin-top:7px}
+  .pal-tip.err{color:var(--accent)}
 
   /* 日报抽屉 */
   .dmask{
@@ -544,10 +587,33 @@
       <h3 id="palTitle">界面配色</h3>
       <span class="pal-count" id="palCount">尚未选择</span>
     </div>
-    <p class="pal-hint">可同时选中多个：<b>第 1 个作主色</b>（按钮、链接、强调），<b>第 2 个作辅助色</b>（分类图标、背景光晕），<b>第 3 个作点缀色</b>（标题圆点、小红点）。点色块可选中或取消，点上方已选色块也能取消；只有按「应用」才会保存。</p>
+    <p class="pal-hint">可同时选中多个：<b>第 1 个作主色</b>（按钮、链接、强调），<b>第 2 个作辅助色</b>（分类图标、背景光晕），<b>第 3 个作点缀色</b>（标题圆点、小红点）。点色块可选中或取消，点上方已选色块也能取消；只有按「应用」才会保存。下方可另设背景色与背景图，深色背景会自动换成浅色文字。</p>
     <div class="pal-slots" id="palSlots"></div>
     <div class="pal-note" id="palNote"></div>
     <div class="pal-grid" id="palGrid"></div>
+    <div class="pal-sec">
+      <div class="pal-sec-t">背景色</div>
+      <div class="pal-bg-swatches" id="palBgSwatches"></div>
+      <div class="pal-bg-row">
+        <input type="color" id="palBgColor" value="#f6f4ef" aria-label="自定义背景色">
+        <input type="text" id="palBgHex" value="#f6f4ef" maxlength="7" spellcheck="false" aria-label="背景色十六进制值">
+        <button type="button" class="pal-mini" id="palBgDefault">用默认</button>
+      </div>
+      <div class="pal-tip" id="palBgTip"></div>
+    </div>
+    <div class="pal-sec" style="margin-bottom:0">
+      <div class="pal-sec-t">背景图</div>
+      <div class="pal-bg-row">
+        <select id="palBgPreset" aria-label="背景图样式">
+          <option value="">不使用背景图</option>
+          <option value="paper">宣纸纹理</option>
+          <option value="grid">细网格</option>
+          <option value="mist">晨雾光晕</option>
+          <option value="url">自定义图片地址…</option>
+        </select>
+        <input type="text" id="palBgUrl" placeholder="https://… 或 /images/bg.jpg" spellcheck="false" hidden>
+      </div>
+    </div>
     <div class="modal-foot">
       <button class="btn del" id="palReset">恢复默认</button>
       <button class="btn" id="palCancel">取消</button>
@@ -2291,32 +2357,39 @@
   }
 
   function palOpen(){
-    palLoad();
+    palLoad(); bgLoad();
     palBackup = palPicks.slice();
-    palRender();
-    palApply(palPicks, false);
+    palBgBackup = {color:palBg.color, image:palBg.image};
+    palRender(); bgRender();
+    palApply(palPicks, false); bgApply(false);
     palMask.classList.add("open");
   }
-  /* restore 为真：把预览撤回，回到打开面板前的配色 */
+  /* restore 为真：把预览撤回，回到打开面板前的配色与背景 */
   function palClose(restore){
-    if (restore && palBackup){ palPicks = palBackup.slice(); palApply(palPicks, false); }
-    palBackup = null;
+    if (restore && palBackup){
+      palPicks = palBackup.slice(); palApply(palPicks, false);
+      if (palBgBackup){ palBg.color = palBgBackup.color; palBg.image = palBgBackup.image; bgApply(false); }
+    }
+    palBackup = null; palBgBackup = null;
     palMask.classList.remove("open");
   }
 
   document.getElementById("btnPalette").onclick = palOpen;
   document.getElementById("palCancel").onclick = function(){ palClose(true); };
   document.getElementById("palApply").onclick = function(){
-    palApply(palPicks, true);
-    var names = palPicks.map(palName);
-    palBackup = null;
+    palApply(palPicks, true); bgApply(true);
+    var names = palPicks.map(palName), parts = [];
+    if (names.length) parts.push(names.join(" · "));
+    if (palBg.color || palBg.image) parts.push("背景已设置");
+    palBackup = null; palBgBackup = null;
     palMask.classList.remove("open");
-    toast(names.length ? "配色已应用：" + names.join(" · ") : "已恢复默认配色");
+    toast(parts.length ? "配色已应用：" + parts.join("，") : "已恢复默认配色");
   };
   document.getElementById("palReset").onclick = function(){
     palPicks = [];
-    palApply(palPicks, false);
-    palRender();
+    palBg.color = ""; palBg.image = "";
+    palApply(palPicks, false); bgApply(false);
+    palRender(); bgRender();
   };
   palMask.addEventListener("click", function(e){ if (e.target === palMask) palClose(true); });
   palSlotsEl.addEventListener("click", function(e){
@@ -2331,9 +2404,155 @@
     if (b) palToggle(b.getAttribute("data-pick"));
   });
 
+  /* ---------- 背景色 / 背景图（与多选配色分开存，互不覆盖） ---------- */
+  var BG_KEY = "bm.palette.bg.v1";
+  var BG_DEF = "#f6f4ef";
+  var BG_SWATCH = [
+    {n:"米白",c:"#f6f4ef"},{n:"暖白",c:"#fbfaf7"},{n:"宣纸",c:"#f3ede0"},
+    {n:"浅灰",c:"#eef0f2"},{n:"淡青",c:"#eef4f1"},{n:"藕荷",c:"#f5eef4"},
+    {n:"深墨",c:"#22252b"},{n:"藏青",c:"#1c2738"}
+  ];
+  var palBg = {color:"", image:""}, palBgBackup = null;
+
+  function bgDark(hex){
+    var c = palHex(hex || BG_DEF);
+    return (c[0] * .299 + c[1] * .587 + c[2] * .114) < 128;
+  }
+  function bgUrlValid(u){
+    u = String(u || "").trim();
+    if (!u || /[\s'"()<>]/.test(u)) return "";
+    return (/^https?:\/\//i.test(u) || /^\.\.?\//.test(u) || u.charAt(0) === "/") ? u : "";
+  }
+  function bgPattern(){
+    var im = palBg.image;
+    if (!im) return "";
+    if (im.indexOf("url:") === 0){
+      var u = bgUrlValid(im.slice(4));
+      return u ? 'url("' + u + '")' : "";
+    }
+    if (im === "paper") return "repeating-linear-gradient(0deg, rgba(110,88,58,.035) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgba(110,88,58,.025) 0 1px, transparent 1px 5px)";
+    if (im === "grid") return "repeating-linear-gradient(0deg, rgba(90,84,70,.055) 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, rgba(90,84,70,.055) 0 1px, transparent 1px 22px)";
+    if (im === "mist") return "radial-gradient(760px 420px at 8% -6%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 72%), radial-gradient(680px 380px at 96% 8%, color-mix(in srgb, var(--accent2) 15%, transparent), transparent 70%)";
+    return "";
+  }
+  function bgLoad(){
+    var o = {};
+    try { o = JSON.parse(localStorage.getItem(BG_KEY) || "{}") || {}; } catch(e){}
+    palBg.color = palValid(o.color) ? String(o.color).toLowerCase() : "";
+    var im = o.image;
+    if (im === "paper" || im === "grid" || im === "mist") palBg.image = im;
+    else if (typeof im === "string" && im.indexOf("url:") === 0) palBg.image = im;
+    else palBg.image = "";
+  }
+  function bgApply(save){
+    var root = document.documentElement;
+    var c = palBg.color || BG_DEF;
+    var rgb = palHex(c), dark = bgDark(c), pat = bgPattern();
+    if (palBg.color){
+      root.style.setProperty("--bg", c);
+      root.style.setProperty("--topbar-bg", "rgba(" + rgb.join(",") + ",.9)");
+      root.style.setProperty("--daily-bg", "linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, #fff), var(--bg))");
+    } else {
+      root.style.removeProperty("--bg");
+      root.style.removeProperty("--topbar-bg");
+      root.style.removeProperty("--daily-bg");
+    }
+    if (pat){
+      var a = dark ? .72 : .86;
+      root.style.setProperty("--page-bg-image",
+        "linear-gradient(rgba(" + rgb.join(",") + "," + a + "),rgba(" + rgb.join(",") + "," + a + ")), " + pat);
+      root.style.setProperty("--page-bg-size", "cover");
+    } else {
+      root.style.setProperty("--page-bg-image", "none");
+      root.style.setProperty("--page-bg-size", "auto");
+    }
+    if (dark){
+      var t = {
+        "--ink":"#ece8df", "--ink-2":"#c8c2b6", "--ink-3":"#9b9488",
+        "--panel":"#272a30", "--line":"#3b3f47", "--line-2":"#4d525b", "--input-bg":"#31353d",
+        "--daily-bg":"linear-gradient(180deg,#2a2d34,#25282e)",
+        "--tag-ink":"#d9b98a", "--tag-bg":"#302c26", "--tag-line":"#4a4032"
+      };
+      Object.keys(t).forEach(function(k){ root.style.setProperty(k, t[k]); });
+      document.body.classList.add("bg-dark");
+    } else {
+      var lightKeys = ["--ink","--ink-2","--ink-3","--panel","--line","--line-2","--input-bg",
+                       "--tag-ink","--tag-bg","--tag-line"];
+      if (!palBg.color) lightKeys.push("--daily-bg");
+      lightKeys.forEach(function(k){ root.style.removeProperty(k); });
+      document.body.classList.remove("bg-dark");
+    }
+    if (save){
+      var o = {};
+      if (palBg.color) o.color = palBg.color;
+      if (palBg.image) o.image = palBg.image;
+      try {
+        if (o.color || o.image) localStorage.setItem(BG_KEY, JSON.stringify(o));
+        else localStorage.removeItem(BG_KEY);
+      } catch(e){}
+    }
+  }
+  function bgRender(){
+    var c = palBg.color || BG_DEF;
+    document.getElementById("palBgColor").value = c;
+    document.getElementById("palBgHex").value = c;
+    [].forEach.call(document.querySelectorAll("#palBgSwatches .pal-bg-sw"), function(b){
+      var on = b.getAttribute("data-c") === c;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var kind = palBg.image.indexOf("url:") === 0 ? "url" : palBg.image;
+    document.getElementById("palBgPreset").value = kind || "";
+    var urlBox = document.getElementById("palBgUrl");
+    urlBox.hidden = kind !== "url";
+    if (kind === "url") urlBox.value = palBg.image.slice(4);
+    var tip = document.getElementById("palBgTip");
+    var bad = !!palBg.image && !bgPattern();
+    tip.className = "pal-tip" + (bad ? " err" : "");
+    tip.textContent = bad
+      ? "图片地址不合法，请填 http(s) 地址或站内路径（如 /images/bg.jpg）。"
+      : (bgDark(c) ? "深色背景已自动切换为浅色文字。" : "")
+        + "背景图会盖一层半透明底色，保证文字可读。";
+  }
+  document.getElementById("palBgSwatches").innerHTML = BG_SWATCH.map(function(s){
+    return '<button type="button" class="pal-bg-sw" data-c="' + s.c + '" style="background:' + s.c + '"'
+         + ' title="' + esc(s.n) + '" aria-label="' + esc(s.n) + '" aria-pressed="false"></button>';
+  }).join("");
+  document.getElementById("palBgSwatches").addEventListener("click", function(e){
+    var b = e.target.closest("[data-c]");
+    if (!b) return;
+    palBg.color = b.getAttribute("data-c").toLowerCase();
+    bgApply(false); bgRender();
+  });
+  document.getElementById("palBgColor").oninput = function(){
+    palBg.color = String(this.value).toLowerCase();
+    bgApply(false); bgRender();
+  };
+  document.getElementById("palBgHex").onchange = function(){
+    var v = String(this.value || "").trim();
+    if (v && v.charAt(0) !== "#") v = "#" + v;
+    if (palValid(v)) { palBg.color = v.toLowerCase(); bgApply(false); bgRender(); }
+    else { bgRender(); toast("背景色请填 6 位十六进制，如 #f6f4ef"); }
+  };
+  document.getElementById("palBgDefault").onclick = function(){
+    palBg.color = ""; bgApply(false); bgRender();
+  };
+  document.getElementById("palBgPreset").onchange = function(){
+    var k = this.value;
+    palBg.image = k === "url" ? "url:" + document.getElementById("palBgUrl").value.trim() : k;
+    bgApply(false); bgRender();
+  };
+  document.getElementById("palBgUrl").onchange = function(){
+    if (palBg.image.indexOf("url:") !== 0) return;
+    palBg.image = "url:" + String(this.value || "").trim();
+    bgApply(false); bgRender();
+  };
+
   /* ============ 启动 ============ */
   palLoad();
   palApply(palPicks, false);
+  bgLoad();
+  bgApply(false);
   load();
   lastSig = sigOf(seedSites);
   render();
