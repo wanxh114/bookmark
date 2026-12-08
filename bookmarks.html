@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1796693824628321000-553119-377" lang="zh-CN">
+<html data-snap="1796700375699954800-553119-377" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -346,7 +346,19 @@
   .btn .ndot{width:6px;height:6px;border-radius:50%;background:var(--accent3);display:inline-block}
 
   /* ---------- 界面配色（多选） ---------- */
-  .modal.pal{max-width:566px}
+  .modal.pal{
+    max-width:566px;
+    max-height:calc(100vh - 40px);
+    overflow-y:auto;overscroll-behavior:contain;
+  }
+  .modal.pal::-webkit-scrollbar{width:8px}
+  .modal.pal::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:4px}
+  /* 矮窗口下把操作栏钉在弹窗底部，保证「保存配色」始终可见可点 */
+  .modal.pal .modal-foot{
+    position:sticky;bottom:-20px;z-index:2;
+    background:var(--panel);padding:12px 0 20px;margin-top:16px;
+    box-shadow:0 -10px 14px -12px rgba(0,0,0,.35);
+  }
   .pal-head{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
   .pal-head h3{margin-bottom:0}
   .pal-count{font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;font-variant-numeric:tabular-nums}
@@ -587,7 +599,7 @@
       <h3 id="palTitle">界面配色</h3>
       <span class="pal-count" id="palCount">尚未选择</span>
     </div>
-    <p class="pal-hint">可同时选中多个：<b>第 1 个作主色</b>（按钮、链接、强调），<b>第 2 个作辅助色</b>（分类图标、背景光晕），<b>第 3 个作点缀色</b>（标题圆点、小红点）。点色块可选中或取消，点上方已选色块也能取消；只有按「应用」才会保存。下方可另设背景色与背景图，深色背景会自动换成浅色文字。</p>
+    <p class="pal-hint">可同时选中多个：<b>第 1 个作主色</b>（按钮、链接、强调），<b>第 2 个作辅助色</b>（分类图标、背景光晕），<b>第 3 个作点缀色</b>（标题圆点、小红点）。点色块可选中或取消，点上方已选色块也能取消；选色即时预览，只有按底部「保存配色」才会真正保存。下方可另设背景色与背景图，深色背景会自动换成浅色文字。</p>
     <div class="pal-slots" id="palSlots"></div>
     <div class="pal-note" id="palNote"></div>
     <div class="pal-grid" id="palGrid"></div>
@@ -617,7 +629,7 @@
     <div class="modal-foot">
       <button class="btn del" id="palReset">恢复默认</button>
       <button class="btn" id="palCancel">取消</button>
-      <button class="btn primary" id="palApply">应用</button>
+      <button class="btn primary" id="palApply">保存配色</button>
     </div>
   </div>
 </div>
@@ -2344,7 +2356,7 @@
       ? "不选任何颜色，界面就用默认的朱砂配色。"
       : palPicks.length >= PAL_MAX
         ? "已选满 3 个；想换色先取消一个。"
-        : "已即时预览。还可再选 " + (PAL_MAX - palPicks.length) + " 个，或直接按「应用」保存。";
+        : "已即时预览。还可再选 " + (PAL_MAX - palPicks.length) + " 个，或直接按「保存配色」。";
   }
 
   function palToggle(c){
@@ -2383,7 +2395,7 @@
     if (palBg.color || palBg.image) parts.push("背景已设置");
     palBackup = null; palBgBackup = null;
     palMask.classList.remove("open");
-    toast(parts.length ? "配色已应用：" + parts.join("，") : "已恢复默认配色");
+    toast(parts.length ? "配色已保存：" + parts.join("，") : "已恢复默认配色");
   };
   document.getElementById("palReset").onclick = function(){
     palPicks = [];
