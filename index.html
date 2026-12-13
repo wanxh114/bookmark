@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1797061190611389400-552318-392" lang="zh-CN">
+<html data-snap="1797142580308375600-552991-392" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -344,6 +344,12 @@
   .d-more:hover{text-decoration:underline}
   .d-more:disabled{color:var(--ink-3);cursor:default;text-decoration:none}
   .btn .ndot{width:6px;height:6px;border-radius:50%;background:var(--accent3);display:inline-block}
+  /* 每周近代史研究综述：与日报同布局，标签用冷色区分 */
+  .daily.weekly{background:var(--weekly-bg,var(--daily-bg))}
+  .daily.weekly .d-tag{
+    color:var(--tag-ink,var(--ink-2));
+    border-color:var(--line-2);background:var(--panel);
+  }
 
   /* ---------- 界面配色（多选） ---------- */
   .modal.pal{
@@ -454,6 +460,9 @@
   }
   body.drawer-open .dmask{opacity:1;pointer-events:auto}
   body.drawer-open .drawer{transform:none}
+  /* 周报抽屉独立开关，和日报互不干扰 */
+  body.weekly-open #wMask{opacity:1;pointer-events:auto}
+  body.weekly-open #wDrawer{transform:none}
   .dhead{
     display:flex;align-items:center;gap:9px;padding:11px 14px;
     border-bottom:1px solid var(--line);flex-shrink:0;flex-wrap:wrap;
@@ -499,8 +508,8 @@
     .ico{width:33px;height:33px;border-radius:9px;font-size:14px}
     .meta .t{font-size:13px}
     .btn .lb{display:none}
-    #btnDigest .lb{display:inline}
-    #btnDigest{padding:0 9px 0 8px}
+    #btnDigest .lb,#btnWeekly .lb{display:inline}
+    #btnDigest,#btnWeekly{padding:0 9px 0 8px}
     .btn{padding:0 9px;height:32px}
     .daily-in{padding:7px 14px;gap:8px}
     .d-tag{padding:0 5px;letter-spacing:.1em}
@@ -528,6 +537,9 @@
       <button class="btn" id="btnDigest" title="中国近代史前沿日报（工作台 data/frontier）">
         <span>📜</span><span class="lb">日报</span><i class="ndot" id="dDot" hidden></i>
       </button>
+      <button class="btn" id="btnWeekly" title="每周近代史研究综述（工作台 data/frontier 的 2026-Wxx.html）">
+        <span>🗞</span><span class="lb">周报</span><i class="ndot" id="wDot" hidden></i>
+      </button>
       <button class="btn primary" id="btnAdd"><span>＋</span><span class="lb">添加</span></button>
       <button class="btn" id="btnImport" title="导入浏览器导出的书签 HTML 文件"><span>⇩</span><span class="lb">导入书签</span></button>
       <button class="btn" id="btnBackup" title="导出 JSON 备份"><span>⇧</span><span class="lb">备份</span></button>
@@ -544,6 +556,15 @@
     <span class="d-date" id="dDate">—</span>
     <span class="d-line" id="dLine"></span>
     <button class="d-more" id="dMore">展开阅读 →</button>
+  </div>
+</div>
+
+<div class="daily weekly" id="weekly" hidden>
+  <div class="daily-in">
+    <span class="d-tag" title="由 WorkBuddy 定时任务「近代史本周综述」（每周五 18:00）生成，落在工作台 09_工作台程序\data\frontier 的 2026-Wxx.html">每周近代史研究综述</span>
+    <span class="d-date" id="wDate">—</span>
+    <span class="d-line" id="wLine"></span>
+    <button class="d-more" id="wMore">展开阅读 →</button>
   </div>
 </div>
 
@@ -572,6 +593,18 @@
     <button id="dClose" title="关闭（Esc）">✕</button>
   </div>
   <iframe id="dFrame" title="中国近代史前沿日报"></iframe>
+</aside>
+
+<div class="dmask" id="wMask"></div>
+<aside class="drawer weekly-drawer" id="wDrawer" aria-hidden="true">
+  <div class="dhead">
+    <h3>每周近代史研究综述</h3>
+    <select id="wPick" title="切换期号"></select>
+    <span class="sp"></span>
+    <a id="wRaw" href="#" target="_blank" rel="noopener">新窗口 ↗</a>
+    <button id="wClose" title="关闭（Esc）">✕</button>
+  </div>
+  <iframe id="wFrame" title="每周近代史研究综述"></iframe>
 </aside>
 
 <div class="mask" id="mask">
@@ -1843,6 +1876,8 @@
   function applyDigestList(d){
       DIG = d || {ok: false};
       updateDigestBar();
+      // 同一份清单顺带喂给周报栏目（筛 kind=week），不重复请求
+      if (typeof applyWeeklyList === "function") applyWeeklyList(d);
       var opts = (DIG.items || []).slice(0, 40).map(function(it){
         return '<option value="' + esc(it.d) + '">' + esc(fmtDate(it.d)) + (it.kind === "week" ? " · 周报" : "") + "</option>";
       }).join("");
@@ -1916,6 +1951,116 @@
   document.getElementById("dMask").onclick = closeDrawer;
   dPickEl.onchange = function(){ dPickEl.setAttribute("data-user", "1"); showDigest(dPickEl.value); };
 
+  /* ============ 每周近代史研究综述（同日报清单，筛 kind=week） ============ */
+  var weeklyEl    = document.getElementById("weekly");
+  var wDateEl     = document.getElementById("wDate");
+  var wLineEl     = document.getElementById("wLine");
+  var wMoreEl     = document.getElementById("wMore");
+  var wPickEl     = document.getElementById("wPick");
+  var wFrameEl    = document.getElementById("wFrame");
+  var wRawEl      = document.getElementById("wRaw");
+  var wDotEl      = document.getElementById("wDot");
+  var WEEK = {latest: "", items: []};
+  var prevWeek = "";
+
+  // 把日期换成 ISO 周号，用来判断"本周这期出了没"
+  function isoWeek(d){
+    var t = new Date(d.getTime());
+    t.setHours(0, 0, 0, 0);
+    t.setDate(t.getDate() + 4 - (t.getDay() || 7));
+    var y0 = new Date(t.getFullYear(), 0, 1);
+    var w = Math.ceil((((t - y0) / 86400000) + 1) / 7);
+    return t.getFullYear() + "-W" + (w < 10 ? "0" : "") + w;
+  }
+
+  // 周报正文里摘「本周要点」的条数与第一条
+  function peekWeekly(d){
+    return fetch(digestUrl(d), {cache: "no-store"})
+      .then(function(r){ return r.ok ? r.text() : ""; })
+      .then(function(html){
+        if (!html) return {n: 0, first: ""};
+        var doc = new DOMParser().parseFromString(html, "text/html");
+        var h = null;
+        [].forEach.call(doc.querySelectorAll("h2,h3"), function(x){
+          if (!h && /本周要点/.test(x.textContent)) h = x;
+        });
+        var box = h ? h.nextElementSibling : null;
+        while (box && box.tagName !== "UL" && box.tagName !== "OL") box = box.nextElementSibling;
+        var lis = box ? box.querySelectorAll("li") : [];
+        var txt = lis.length ? lis[0].textContent.replace(/\s+/g, " ").trim() : "";
+        return {n: lis.length, first: txt.length > 92 ? txt.slice(0, 92) + "…" : txt};
+      })
+      .catch(function(){ return {n: 0, first: ""}; });
+  }
+
+  function updateWeeklyBar(){
+    if (!WEEK.latest) { weeklyEl.hidden = true; return; }
+    weeklyEl.hidden = false;
+    wDateEl.textContent = fmtDate(WEEK.latest);
+    wDateEl.setAttribute("data-d", WEEK.latest);
+    wMoreEl.disabled = false;
+    var isThisWeek = WEEK.latest === isoWeek(new Date());
+    wDotEl.hidden = !isThisWeek;
+    wLineEl.textContent = "正在读取提要…";
+    peekWeekly(WEEK.latest).then(function(p){
+      if (WEEK.latest !== wDateEl.getAttribute("data-d")) return;
+      wLineEl.textContent = p.first
+        ? "本周要点 " + (p.n || "") + " 条 · " + p.first
+        : (p.n ? "本周要点 " + p.n + " 条 · 点开看全文" : "点开看全文");
+    });
+  }
+
+  function applyWeeklyList(d){
+    var items = ((d && d.items) || []).filter(function(x){ return x.kind === "week"; });
+    WEEK.items = items;
+    WEEK.latest = items.length ? items[0].d : "";
+    updateWeeklyBar();
+    wPickEl.innerHTML = items.slice(0, 20).map(function(it){
+      return '<option value="' + esc(it.d) + '">' + esc(fmtDate(it.d)) + "</option>";
+    }).join("");
+    if (!WEEK.latest) return;
+    var fresh = WEEK.latest !== prevWeek;
+    prevWeek = WEEK.latest;
+    if (fresh) wPickEl.removeAttribute("data-user");
+    if (wPickEl.getAttribute("data-user") !== "1") wPickEl.value = WEEK.latest;
+    if (document.body.classList.contains("weekly-open") && !wFrameEl.getAttribute("src")) {
+      showWeekly(wPickEl.value || WEEK.latest);
+    }
+  }
+
+  function showWeekly(d){
+    if (!d) return;
+    var u = digestUrl(d);
+    wFrameEl.src = u;
+    wRawEl.href = u;
+    wPickEl.value = d;
+    wDotEl.hidden = true;       // 看过就不闪了
+  }
+
+  function openWeeklyDrawer(){
+    if (!LIVE) { toast("综述要经由本地服务打开才能读"); return; }
+    document.body.classList.add("weekly-open");
+    document.getElementById("wDrawer").setAttribute("aria-hidden", "false");
+    if (WEEK.latest) { showWeekly(wPickEl.value || WEEK.latest); return; }
+    loadDigestList().then(function(){
+      if (WEEK.latest) showWeekly(WEEK.latest);
+      else { closeWeeklyDrawer(); toast("没找到周报：检查工作台 data\\frontier 的 2026-Wxx.html"); }
+    }).catch(function(){
+      closeWeeklyDrawer(); toast("读不到周报目录");
+    });
+  }
+
+  function closeWeeklyDrawer(){
+    document.body.classList.remove("weekly-open");
+    document.getElementById("wDrawer").setAttribute("aria-hidden", "true");
+  }
+
+  document.getElementById("btnWeekly").onclick = openWeeklyDrawer;
+  wMoreEl.onclick = openWeeklyDrawer;
+  document.getElementById("wClose").onclick = closeWeeklyDrawer;
+  document.getElementById("wMask").onclick = closeWeeklyDrawer;
+  wPickEl.onchange = function(){ wPickEl.setAttribute("data-user", "1"); showWeekly(wPickEl.value); };
+
   var searchEl = document.getElementById("search");
   var searchTimer;
   searchEl.addEventListener("input", function(){
@@ -1929,6 +2074,7 @@
     var typing = tag === "input" || tag === "textarea";
     if (e.key === "/" && !typing) { e.preventDefault(); searchEl.focus(); }
     if (e.key === "Escape") {
+      if (document.body.classList.contains("weekly-open")) { closeWeeklyDrawer(); return; }
       if (document.body.classList.contains("drawer-open")) { closeDrawer(); return; }
       if (document.getElementById("palMask").classList.contains("open")) { palClose(true); return; }
       if (document.getElementById("mask").classList.contains("open")) closeModal();
@@ -2248,7 +2394,8 @@
     if (!LIVE) return;
     if (document.hidden) { setTimeout(pollLoop, 2500); return; }
     if (dragCard || dragCat || (mask && mask.classList.contains("open")) ||
-        document.body.classList.contains("drawer-open")) {
+        document.body.classList.contains("drawer-open") ||
+        document.body.classList.contains("weekly-open")) {
       setTimeout(pollLoop, 1200); return;
     }
     fetchState().then(function(st){
