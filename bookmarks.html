@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1797142580308375600-552991-392" lang="zh-CN">
+<html data-snap="1797150287781119300-553007-392" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -459,7 +459,8 @@
     box-shadow:-24px 0 60px -22px rgba(30,27,22,.3);
   }
   body.drawer-open .dmask{opacity:1;pointer-events:auto}
-  body.drawer-open .drawer{transform:none}
+  /* 只滑出日报抽屉本身；周报抽屉也带 .drawer 类，不能用类选择器，否则会被一起带出来 */
+  body.drawer-open #drawer{transform:none}
   /* 周报抽屉独立开关，和日报互不干扰 */
   body.weekly-open #wMask{opacity:1;pointer-events:auto}
   body.weekly-open #wDrawer{transform:none}
@@ -1928,6 +1929,8 @@
 
   function openDrawer(){
     if (!LIVE) { toast("日报要经由本地服务打开才能读"); return; }
+    // 两个抽屉互斥：先收起周报，避免状态叠加导致内容串台
+    closeWeeklyDrawer();
     document.body.classList.add("drawer-open");
     document.getElementById("drawer").setAttribute("aria-hidden", "false");
     if (DIG.latest) { showDigest(dPickEl.value || DIG.latest); return; }
@@ -2039,6 +2042,8 @@
 
   function openWeeklyDrawer(){
     if (!LIVE) { toast("综述要经由本地服务打开才能读"); return; }
+    // 两个抽屉互斥：先收起日报，避免状态叠加导致内容串台
+    closeDrawer();
     document.body.classList.add("weekly-open");
     document.getElementById("wDrawer").setAttribute("aria-hidden", "false");
     if (WEEK.latest) { showWeekly(wPickEl.value || WEEK.latest); return; }
