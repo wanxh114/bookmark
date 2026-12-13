@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1797150287781119300-553007-392" lang="zh-CN">
+<html data-snap="1797151908884341300-553007-392" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -484,7 +484,8 @@
     display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;
   }
   .dhead a:hover,.dhead button:hover{border-color:var(--ink-3);color:var(--ink)}
-  #dFrame{flex:1;width:100%;border:0;background:#fff}
+  /* 日报、周报 iframe 用同一套撑满规则；周报抽屉结构与日报一致，iframe 必须 flex:1 才能铺满，否则停在默认 150px */
+  #dFrame,#wFrame{flex:1;width:100%;min-height:0;border:0;background:#fff}
 
   /* ---------- 响应式 ---------- */
   @media (max-width:900px){
