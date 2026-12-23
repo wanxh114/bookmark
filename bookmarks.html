@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1797151908884341300-553007-392" lang="zh-CN">
+<html data-snap="1798064381067568500-557198-395" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -510,7 +510,7 @@
     .ico{width:33px;height:33px;border-radius:9px;font-size:14px}
     .meta .t{font-size:13px}
     .btn .lb{display:none}
-    #btnDigest .lb,#btnWeekly .lb{display:inline}
+    #btnDigest .lb,#btnWeekly .lb,#btnWorkbench .lb{display:inline}
     #btnDigest,#btnWeekly{padding:0 9px 0 8px}
     .btn{padding:0 9px;height:32px}
     .daily-in{padding:7px 14px;gap:8px}
@@ -541,6 +541,9 @@
       </button>
       <button class="btn" id="btnWeekly" title="每周近代史研究综述（工作台 data/frontier 的 2026-Wxx.html）">
         <span>🗞</span><span class="lb">周报</span><i class="ndot" id="wDot" hidden></i>
+      </button>
+      <button class="btn" id="btnWorkbench" title="打开史料工作台（正式库 127.0.0.1:8785，本机运行）">
+        <span>📚</span><span class="lb">工作台</span>
       </button>
       <button class="btn primary" id="btnAdd"><span>＋</span><span class="lb">添加</span></button>
       <button class="btn" id="btnImport" title="导入浏览器导出的书签 HTML 文件"><span>⇩</span><span class="lb">导入书签</span></button>
@@ -723,6 +726,7 @@
 {"id":"https://github.com/open-guji","title":"开源古籍","url":"https://github.com/open-guji","category":"ai工具","sub":"","tags":[]},
 {"id":"https://www.openguji.com","title":"开源古籍官网","url":"https://www.openguji.com/","category":"ai工具","sub":"","tags":[]},
 {"id":"https://aistudio.baidu.com/paddleocr?lang=zh-cn","title":"PaddleOCR - 文档解析与智能文字识别","url":"https://aistudio.baidu.com/paddleocr?lang=zh-CN","category":"ai工具","sub":"","tags":[]},
+{"id":"https://tingwu.aliyun.com/home","title":"首页 - 通义听悟","url":"https://tingwu.aliyun.com/home","category":"ai工具","sub":"","tags":[]},
 {"id":"https://www.fhac.com.cn/index.html","title":"中国第一历史档案馆 首页","url":"https://www.fhac.com.cn/index.html","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
 {"id":"https://tech2.npm.edu.tw/museum/article.aspx?sno=03009124","title":"院藏圖書文獻類資料庫>國立故宮博物院圖書館","url":"https://tech2.npm.edu.tw/Museum/Article.aspx?sNo=03009124","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
 {"id":"https://qingarchives.npm.edu.tw/index.php?act=archive","title":"清代檔案檢索系統-查詢","url":"https://qingarchives.npm.edu.tw/index.php?act=Archive","category":"数据库","sub":"明清史相关/大陆与台湾数据库","tags":[]},
@@ -955,6 +959,7 @@
 {"id":"http://www.kita.zinbun.kyoto-u.ac.jp","title":"京都大学東アジア人文情報学研究センター","url":"http://www.kita.zinbun.kyoto-u.ac.jp/","category":"日文","sub":"大学与机构","tags":[]},
 {"id":"https://www.zinbun.kyoto-u.ac.jp","title":"京都大学人文科学研究所","url":"https://www.zinbun.kyoto-u.ac.jp/","category":"日文","sub":"大学与机构","tags":[]},
 {"id":"https://ir.library.osaka-u.ac.jp/repo/ouka/all/?lang=0","title":"大阪大学学術情報庫OUKA","url":"https://ir.library.osaka-u.ac.jp/repo/ouka/all/?lang=0","category":"日文","sub":"大学与机构","tags":[]},
+{"id":"https://da.dl.itc.u-tokyo.ac.jp/portal","title":"東京大学デジタルアーカイブポータル","url":"https://da.dl.itc.u-tokyo.ac.jp/portal/","category":"日文","sub":"大学与机构","tags":[]},
 {"id":"https://www.yahoo.co.jp","title":"雅虎日本","url":"https://www.yahoo.co.jp/","category":"日文","sub":"","tags":[]},
 {"id":"https://db.history.go.kr/item/level.do?sort=levelid&dir=asc&start=1&limit=20&page=1&pre_page=1&setid=-1&totalcount=0&prevpage=0&prevlimit=&itemid=sa&types=o&synonym=off&chinesschar=on&brokerpaginginfo=&levelid=sa_049_0004&position=-1","title":"同文汇考文字版","url":"https://db.history.go.kr/item/level.do?sort=levelId&dir=ASC&start=1&limit=20&page=1&pre_page=1&setId=-1&totalCount=0&prevPage=0&prevLimit=&itemId=sa&types=o&synonym=off&chinessChar=on&brokerPagingInfo=&levelId=sa_049_0004&position=-1","category":"韩文","sub":"","tags":[]},
 {"id":"http://db.history.go.kr/law","title":"朝鲜时代法令资料数据库","url":"http://db.history.go.kr/law/","category":"韩文","sub":"","tags":[]},
@@ -989,6 +994,7 @@
 {"id":"https://www.manchustudiesgroup.org","title":"Manchu Studies Group – Resources for Manchu Studies","url":"https://www.manchustudiesgroup.org/","category":"满文","sub":"","tags":[]},
 {"id":"https://elcl.nankai.edu.cn/manchu-nmt","title":"Manchu-Mandarin NMT","url":"https://elcl.nankai.edu.cn/manchu-nmt","category":"满文","sub":"","tags":[]},
 {"id":"https://rchc.bnbu.edu.cn/m-fabrik","title":"滿文詞形→詞義 解析器","url":"https://rchc.bnbu.edu.cn/m-fabrik/","category":"满文","sub":"","tags":[]},
+{"id":"https://manchu.ai","title":"manchu.ai — Read. Discover.","url":"https://manchu.ai/","category":"满文","sub":"","tags":[]},
 {"id":"https://app.yinxiang.com/home.action?_sourcepage=kg6hiassoatimud9t65rg_yvrlz-1eyo3fqfqru0fynrl_1nukna4gh1t86pc1sp&__fp=d0iqveude1q3ywpvuidlz-tpr6i9jhx8&hpts=1728956208357&referralcode=ebcc-organic-yxbj&showswitchservice=false&usernameimmutable=false&rememberme=true&login=&login=%e7%99%bb%e5%bd%95&login=true&username=188*****800&hptsh=4%2fxrk3ubc%2fz45dq3puil6%2fmhtia%3d#n=94a8d249-edd6-482e-be0a-d6c82fbc60c8&s=s12&ses=4&sh=2&sds=5&","title":"印象笔记网页版","url":"https://app.yinxiang.com/Home.action?_sourcePage=Kg6hIasSoaTiMUD9T65RG_YvRLZ-1eYO3fqfqRu0fynRL_1nukNa4gH1t86pc1SP&__fp=d0IQVeuDE1Q3yWPvuidLz-TPR6I9Jhx8&hpts=1728956208357&referralCode=ebcc-organic-yxbj&showSwitchService=false&usernameImmutable=false&rememberMe=true&login=&login=%E7%99%BB%E5%BD%95&login=true&username=188*****800&hptsh=4%2FXRk3UbC%2Fz45Dq3puIL6%2FMhtiA%3D#n=94a8d249-edd6-482e-be0a-d6c82fbc60c8&s=s12&ses=4&sh=2&sds=5&","category":"学术工具","sub":"","tags":[]},
 {"id":"https://www.camscanner.com/files/holder","title":"扫描全能王 | 扫描文档、管理文档、同步文档、分享文档","url":"https://www.camscanner.com/files/holder","category":"学术工具","sub":"","tags":[]},
 {"id":"http://www.edu-bs.top","title":"论文岛图书馆一站式文献论文下载平台","url":"http://www.edu-bs.top/","category":"学术工具","sub":"","tags":[]},
@@ -2113,6 +2119,9 @@
     mask.classList.remove("open");
     editingId = null;
   }
+  document.getElementById("btnWorkbench").onclick = function(){
+    window.open("http://127.0.0.1:8785/", "_blank", "noopener");
+  };
   document.getElementById("btnAdd").onclick = function(){ openModal(null); };
   document.getElementById("btnCancel").onclick = closeModal;
   mask.addEventListener("click", function(e){ if (e.target === mask) closeModal(); });
