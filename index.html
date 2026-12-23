@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1798028585283813600-557198-395" lang="zh-CN">
+<html data-snap="1798064381067568500-557198-395" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -510,7 +510,7 @@
     .ico{width:33px;height:33px;border-radius:9px;font-size:14px}
     .meta .t{font-size:13px}
     .btn .lb{display:none}
-    #btnDigest .lb,#btnWeekly .lb{display:inline}
+    #btnDigest .lb,#btnWeekly .lb,#btnWorkbench .lb{display:inline}
     #btnDigest,#btnWeekly{padding:0 9px 0 8px}
     .btn{padding:0 9px;height:32px}
     .daily-in{padding:7px 14px;gap:8px}
@@ -541,6 +541,9 @@
       </button>
       <button class="btn" id="btnWeekly" title="每周近代史研究综述（工作台 data/frontier 的 2026-Wxx.html）">
         <span>🗞</span><span class="lb">周报</span><i class="ndot" id="wDot" hidden></i>
+      </button>
+      <button class="btn" id="btnWorkbench" title="打开史料工作台（正式库 127.0.0.1:8785，本机运行）">
+        <span>📚</span><span class="lb">工作台</span>
       </button>
       <button class="btn primary" id="btnAdd"><span>＋</span><span class="lb">添加</span></button>
       <button class="btn" id="btnImport" title="导入浏览器导出的书签 HTML 文件"><span>⇩</span><span class="lb">导入书签</span></button>
@@ -2116,6 +2119,9 @@
     mask.classList.remove("open");
     editingId = null;
   }
+  document.getElementById("btnWorkbench").onclick = function(){
+    window.open("http://127.0.0.1:8785/", "_blank", "noopener");
+  };
   document.getElementById("btnAdd").onclick = function(){ openModal(null); };
   document.getElementById("btnCancel").onclick = closeModal;
   mask.addEventListener("click", function(e){ if (e.target === mask) closeModal(); });
