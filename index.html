@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1798064381067568500-557198-395" lang="zh-CN">
+<html data-snap="1798072389355617400-556549-395" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -196,7 +196,7 @@
   }
   .card::after{
     content:"";position:absolute;left:0;top:0;bottom:0;width:2.5px;
-    background:var(--c,#b9b0a0);opacity:0;transition:opacity .16s;
+    background:var(--c,#b9b0a0);opacity:.72;transition:opacity .16s;
   }
   .card:hover{
     transform:translateY(-2px);border-color:var(--line-2);
@@ -498,13 +498,12 @@
     .kbd{display:none}
     .tools{gap:6px;margin-left:auto}
     #btnSnapshot{display:none}
-    .layout{grid-template-columns:minmax(0,1fr);padding:14px 14px 80px;gap:16px}
-    .sidebar{position:static;display:block;padding-bottom:4px;min-width:0}
-    .side-label,.side-sep,.side-note{display:none}
-    #cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:2px}
-    #cats::-webkit-scrollbar{display:none}
-    .cat{width:auto;flex-shrink:0;background:var(--panel);border:1px solid var(--line);padding:6px 12px;white-space:nowrap}
-    .cat .n{display:none}
+    /* 分类栏（全部、常用等）保持左侧竖排，不折到顶部 */
+    .layout{grid-template-columns:150px minmax(0,1fr);padding:16px 18px 80px;gap:20px}
+    .sidebar{position:sticky;top:120px}
+    .cat{padding:6px 8px;font-size:12.5px;gap:7px}
+    .cat .n{font-size:10.5px}
+    .side-note,.side-sep{display:none}
     .grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
     .card{padding:10px 11px;gap:9px}
     .ico{width:33px;height:33px;border-radius:9px;font-size:14px}
@@ -516,6 +515,35 @@
     .daily-in{padding:7px 14px;gap:8px}
     .d-tag{padding:0 5px;letter-spacing:.1em}
     .topbar .btn.primary{padding:0 12px}
+  }
+
+  /* ---------- UI 细化：工具分组 / 线性图标 / 卡片层级 / 焦点态 ---------- */
+  .ico-svg{width:16px;height:16px;flex-shrink:0;display:block}
+  .cat .cn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tool-group{display:flex;align-items:center;gap:6px}
+  .tool-sep{width:1px;height:20px;background:var(--line-2);flex-shrink:0;margin:0 4px}
+  .more-wrap{position:relative}
+  .more-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:168px;padding:6px;
+    background:var(--panel);border:1px solid var(--line-2);border-radius:10px;
+    box-shadow:var(--shadow-md);z-index:60;display:flex;flex-direction:column;gap:2px}
+  .more-menu[hidden]{display:none}
+  .more-item{display:flex;align-items:center;gap:9px;width:100%;height:34px;padding:0 10px;
+    border:0;border-radius:7px;background:transparent;color:var(--ink-2);
+    font-size:13px;font-family:inherit;text-align:left;cursor:pointer;transition:background .14s,color .14s}
+  .more-item:hover{background:var(--accent-soft);color:var(--ink)}
+  .more-item .ico-svg{width:15px;height:15px;opacity:.82}
+  .meta .ctag{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:11px;
+    line-height:1.3;color:var(--ink-3);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta .ctag::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--c,#b9b0a0);flex-shrink:0}
+  .btn:focus-visible,.cat:focus-visible,.card:focus-visible,.act:focus-visible,
+  .more-item:focus-visible,#search:focus-visible{
+    outline:2px solid var(--accent);outline-offset:2px}
+  @media (max-width:560px){
+    .tool-sep{margin:0 1px;height:18px}
+    .tool-group{gap:4px}
+    .layout{grid-template-columns:118px minmax(0,1fr);gap:12px;padding:12px 10px 70px}
+    .cat{padding:6px 6px;font-size:12px;gap:6px}
+    .cat .n{display:none}
   }
 </style>
 </head>
@@ -536,21 +564,34 @@
     </div>
 
     <div class="tools">
-      <button class="btn" id="btnDigest" title="中国近代史前沿日报（工作台 data/frontier）">
-        <span>📜</span><span class="lb">日报</span><i class="ndot" id="dDot" hidden></i>
-      </button>
-      <button class="btn" id="btnWeekly" title="每周近代史研究综述（工作台 data/frontier 的 2026-Wxx.html）">
-        <span>🗞</span><span class="lb">周报</span><i class="ndot" id="wDot" hidden></i>
-      </button>
-      <button class="btn" id="btnWorkbench" title="打开史料工作台（正式库 127.0.0.1:8785，本机运行）">
-        <span>📚</span><span class="lb">工作台</span>
-      </button>
-      <button class="btn primary" id="btnAdd"><span>＋</span><span class="lb">添加</span></button>
-      <button class="btn" id="btnImport" title="导入浏览器导出的书签 HTML 文件"><span>⇩</span><span class="lb">导入书签</span></button>
-      <button class="btn" id="btnBackup" title="导出 JSON 备份"><span>⇧</span><span class="lb">备份</span></button>
-      <button class="btn" id="btnPalette" title="界面配色（可多选，确认后应用）"><span>◑</span><span class="lb">配色</span></button>
-      <button class="btn" id="btnRestore" title="从 JSON 备份恢复"><span>↺</span></button>
-      <button class="btn" id="btnSnapshot" title="把当前数据打包成一个新的 HTML 文件"><span>⤓</span><span class="lb">生成独立页</span></button>
+      <div class="tool-group" role="group" aria-label="阅读入口">
+        <button class="btn" id="btnDigest" title="中国近代史前沿日报（工作台 data/frontier）">
+          <svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="lb">日报</span><i class="ndot" id="dDot" hidden></i>
+        </button>
+        <button class="btn" id="btnWeekly" title="每周近代史研究综述（工作台 data/frontier 的 2026-Wxx.html）">
+          <svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h6M7 12h10M7 16h10"/></svg><span class="lb">周报</span><i class="ndot" id="wDot" hidden></i>
+        </button>
+        <button class="btn" id="btnWorkbench" title="打开史料工作台（正式库 127.0.0.1:8785，本机运行）">
+          <svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16M12 4v16M20 4v16M4 8h8M12 12h8M4 16h8"/></svg><span class="lb">工作台</span>
+        </button>
+      </div>
+      <span class="tool-sep" aria-hidden="true"></span>
+      <div class="tool-group" role="group" aria-label="主要操作">
+        <button class="btn primary" id="btnAdd"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lb">添加</span></button>
+      </div>
+      <span class="tool-sep" aria-hidden="true"></span>
+      <div class="tool-group" role="group" aria-label="管理">
+        <button class="btn" id="btnPalette" title="界面配色（可多选，确认后应用）"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="15.2" r="1" fill="currentColor" stroke="none"/></svg><span class="lb">配色</span></button>
+        <button class="btn" id="btnImport" title="导入浏览器导出的书签 HTML 文件"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span class="lb">导入书签</span></button>
+        <button class="btn" id="btnBackup" title="导出 JSON 备份"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span class="lb">备份</span></button>
+        <div class="more-wrap">
+          <button class="btn" id="btnMore" title="更多操作" aria-haspopup="true" aria-expanded="false"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg><span class="lb">更多</span></button>
+          <div class="more-menu" id="moreMenu" role="menu" hidden>
+            <button class="more-item" id="btnRestore" role="menuitem" title="从 JSON 备份恢复"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>从备份恢复</span></button>
+            <button class="more-item" id="btnSnapshot" role="menuitem" title="把当前数据打包成一个新的 HTML 文件"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg><span>生成独立页</span></button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -1449,13 +1490,13 @@
   function renderCats(){
     var c = cats();
     var fv = favSites().length;
-    var html = '<button class="cat' + (activeCat==="全部"?" on":"") + '" data-cat="全部">' +
-      '<span class="em">✳</span><span>全部</span><span class="n">' + sites.length + '</span></button>';
-    html += '<button class="cat cat-fav' + (activeCat==="常用"?" on":"") + (fv ? "" : " fav-empty") + '" id="catFav" data-cat="常用">' +
-      '<span class="em">★</span><span>常用</span><span class="n">' + fv + '</span></button>';
+    var html = '<button class="cat' + (activeCat==="全部"?" on":"") + '" data-cat="全部" title="全部">' +
+      '<span class="em">✳</span><span class="cn">全部</span><span class="n">' + sites.length + '</span></button>';
+    html += '<button class="cat cat-fav' + (activeCat==="常用"?" on":"") + (fv ? "" : " fav-empty") + '" id="catFav" data-cat="常用" title="常用">' +
+      '<span class="em">★</span><span class="cn">常用</span><span class="n">' + fv + '</span></button>';
     c.order.forEach(function(k){
-      html += '<button class="cat' + (activeCat===k?" on":"") + '" data-cat="' + esc(k) + '" draggable="true">' +
-        '<span class="em">' + palette(k)[2] + '</span><span>' + esc(k) + '</span>' +
+      html += '<button class="cat' + (activeCat===k?" on":"") + '" data-cat="' + esc(k) + '" draggable="true" title="' + esc(k) + '">' +
+        '<span class="em">' + palette(k)[2] + '</span><span class="cn">' + esc(k) + '</span>' +
         '<span class="n">' + c.map[k] + '</span></button>';
     });
     document.getElementById("cats").innerHTML = html;
@@ -1473,7 +1514,8 @@
       'target="_blank" rel="noopener noreferrer" ' +
       'style="--c:' + p[0] + ';--bgc:' + p[1] + '" title="' + esc(s.title) + '">' +
       '<span class="ico">' + esc(initial(s.title)) + '</span>' +
-      '<span class="meta"><span class="t">' + esc(s.title) + '</span></span>' +
+      '<span class="meta"><span class="t">' + esc(s.title) + '</span>' +
+      '<span class="ctag">' + esc(s.category || "未分类") + '</span></span>' +
       '<span class="acts">' +
         '<span class="act fav' + (fav ? " on" : "") + '" data-fav="' + esc(s.id) + '" role="button" tabindex="-1" ' +
           'title="' + (fav ? "已加入常用，点一下取消" : "加入常用") + '">' + (fav ? "★" : "☆") + '</span>' +
@@ -2122,6 +2164,26 @@
   document.getElementById("btnWorkbench").onclick = function(){
     window.open("http://127.0.0.1:8785/", "_blank", "noopener");
   };
+  (function(){
+    var btn = document.getElementById("btnMore"), menu = document.getElementById("moreMenu");
+    if (!btn || !menu) return;
+    function closeMore(){ menu.hidden = true; btn.setAttribute("aria-expanded","false"); }
+    btn.onclick = function(e){
+      e.stopPropagation();
+      var open = menu.hidden;
+      menu.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    document.addEventListener("click", function(e){
+      if (!menu.hidden && !e.target.closest(".more-wrap")) closeMore();
+    });
+    menu.addEventListener("click", function(e){
+      if (e.target.closest(".more-item")) closeMore();
+    });
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && !menu.hidden){ closeMore(); e.stopPropagation(); }
+    }, true);
+  })();
   document.getElementById("btnAdd").onclick = function(){ openModal(null); };
   document.getElementById("btnCancel").onclick = closeModal;
   mask.addEventListener("click", function(e){ if (e.target === mask) closeModal(); });
