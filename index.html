@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1798072389355617400-556549-395" lang="zh-CN">
+<html data-snap="1798074081650210500-556549-395" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -546,6 +546,61 @@
     .cat .n{display:none}
   }
 </style>
+
+<style id="ui-plus">
+/* ===== 1. 窄屏顶栏：管理组收进「更多」，顶栏保持两行 ===== */
+.only-narrow{display:none}
+@media (max-width:640px){
+  #btnPalette,#btnImport,#btnBackup{display:none}
+  .more-item.only-narrow{display:flex}
+  .sync{display:none}
+  .topbar-in{gap:8px;padding:10px 12px}
+  .brand h1{font-size:16px}
+  #btnDigest,#btnWeekly,#btnWorkbench{padding:0 7px 0 6px;gap:4px}
+  .tools{gap:4px}
+  .tool-sep{margin:0 2px}
+}
+@media (max-width:420px){
+  #btnWorkbench .lb{display:none}
+  .topbar-in{gap:5px;padding:8px 9px}
+  .brand h1{font-size:15px}
+  .tools{gap:2px}
+  .tool-group{gap:3px}
+  .tool-sep{margin:0 1px}
+  #btnDigest,#btnWeekly{padding:0 5px 0 4px}
+}
+
+/* ===== 2. 搜索反馈：命中计数 / 关键词高亮 / 清除 ===== */
+.hits{position:absolute;right:38px;top:50%;transform:translateY(-50%);
+  font-size:11.5px;color:var(--ink-3);white-space:nowrap;pointer-events:none;
+  font-variant-numeric:tabular-nums}
+.hits[hidden]{display:none}
+.search-wrap.has-hits #search{padding-right:100px}
+.search-wrap.has-hits .kbd{opacity:0}
+@media (max-width:900px){
+  .hits{right:14px}
+  .search-wrap.has-hits #search{padding-right:82px}
+}
+mark.hl{background:color-mix(in srgb, var(--accent) 20%, transparent);color:inherit;border-radius:3px;padding:0 1px}
+.empty .clear-q{margin-top:2px}
+
+/* ===== 3. 抽屉切期按钮 ===== */
+.dhead .dstep{width:28px;padding:0;justify-content:center;font-size:16px;line-height:1;flex-shrink:0}
+.dhead .dstep:disabled{opacity:.38;cursor:default}
+.dhead .dstep:disabled:hover{border-color:var(--line-2);color:var(--ink-2)}
+
+/* ===== 4. 深色模式开关 ===== */
+.pal-dark-row{display:flex;align-items:center;gap:10px}
+.switch{position:relative;display:inline-block;width:38px;height:22px;flex-shrink:0;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.sw-track{position:absolute;inset:0;border-radius:999px;background:var(--line-2);transition:background .18s}
+.sw-track::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .18s}
+.switch input:checked + .sw-track{background:var(--accent)}
+.switch input:checked + .sw-track::after{transform:translateX(16px)}
+.switch input:focus-visible + .sw-track{outline:2px solid var(--accent);outline-offset:2px}
+.pal-dark-lb{font-size:12.5px;color:var(--ink-2);line-height:1.5}
+</style>
 </head>
 <body>
 
@@ -560,6 +615,7 @@
     <div class="search-wrap">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
       <input id="search" type="text" placeholder="搜索标题、网址或标签…" autocomplete="off" spellcheck="false">
+      <span class="hits" id="hits" hidden title="当前搜索结果条数"></span>
       <span class="kbd">/</span>
     </div>
 
@@ -589,6 +645,9 @@
           <div class="more-menu" id="moreMenu" role="menu" hidden>
             <button class="more-item" id="btnRestore" role="menuitem" title="从 JSON 备份恢复"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>从备份恢复</span></button>
             <button class="more-item" id="btnSnapshot" role="menuitem" title="把当前数据打包成一个新的 HTML 文件"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg><span>生成独立页</span></button>
+            <button class="more-item only-narrow" role="menuitem" data-for="btnPalette" title="界面配色"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.2" cy="9.5" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="15.2" r="1" fill="currentColor" stroke="none"/></svg><span>配色</span></button>
+            <button class="more-item only-narrow" role="menuitem" data-for="btnImport" title="导入书签"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg><span>导入书签</span></button>
+            <button class="more-item only-narrow" role="menuitem" data-for="btnBackup" title="导出 JSON 备份"><svg class="ico-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>备份</span></button>
           </div>
         </div>
       </div>
@@ -633,7 +692,9 @@
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="dhead">
     <h3>前沿日报</h3>
+    <button class="dstep" id="dPrev" title="上一期（更早）" aria-label="上一期">‹</button>
     <select id="dPick" title="切换日期"></select>
+    <button class="dstep" id="dNext" title="下一期（更新）" aria-label="下一期">›</button>
     <span class="sp"></span>
     <a id="dRaw" href="#" target="_blank" rel="noopener">新窗口 ↗</a>
     <button id="dClose" title="关闭（Esc）">✕</button>
@@ -645,7 +706,9 @@
 <aside class="drawer weekly-drawer" id="wDrawer" aria-hidden="true">
   <div class="dhead">
     <h3>每周近代史研究综述</h3>
+    <button class="dstep" id="wPrev" title="上一期（更早）" aria-label="上一期">‹</button>
     <select id="wPick" title="切换期号"></select>
+    <button class="dstep" id="wNext" title="下一期（更新）" aria-label="下一期">›</button>
     <span class="sp"></span>
     <a id="wRaw" href="#" target="_blank" rel="noopener">新窗口 ↗</a>
     <button id="wClose" title="关闭（Esc）">✕</button>
@@ -679,6 +742,13 @@
       <span class="pal-count" id="palCount">尚未选择</span>
     </div>
     <p class="pal-hint">可同时选中多个：<b>第 1 个作主色</b>（按钮、链接、强调），<b>第 2 个作辅助色</b>（分类图标、背景光晕），<b>第 3 个作点缀色</b>（标题圆点、小红点）。点色块可选中或取消，点上方已选色块也能取消；选色即时预览，只有按底部「保存配色」才会真正保存。下方可另设背景色与背景图，深色背景会自动换成浅色文字。</p>
+    <div class="pal-sec" style="border-top:0;padding-top:0;margin-bottom:12px">
+      <div class="pal-sec-t">外观</div>
+      <div class="pal-dark-row">
+        <label class="switch" title="切换深色模式"><input type="checkbox" id="palDark" aria-label="深色模式"><span class="sw-track"></span></label>
+        <span class="pal-dark-lb">深色模式（夜间阅读，一键切换整套深色配色）</span>
+      </div>
+    </div>
     <div class="pal-slots" id="palSlots"></div>
     <div class="pal-note" id="palNote"></div>
     <div class="pal-grid" id="palGrid"></div>
@@ -1458,6 +1528,47 @@
     return {map: map, order: order};
   }
 
+  /* ---------- 小工具：记住上次阅读的期号 / 关键词高亮 / 搜索计数 ---------- */
+  function recall(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } }
+  function remember(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+
+  /* 把命中的关键词包成 <mark>，其余照常转义 */
+  function hl(text){
+    text = String(text || "");
+    if (!query) return esc(text);
+    var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) return esc(text);
+    var low = text.toLowerCase(), marks = [];
+    terms.forEach(function(w){
+      var i = 0;
+      while (w && (i = low.indexOf(w, i)) >= 0){ marks.push([i, i + w.length]); i += w.length; }
+    });
+    if (!marks.length) return esc(text);
+    marks.sort(function(a, b){ return a[0] - b[0] || b[1] - a[1]; });
+    var merged = [];
+    marks.forEach(function(m){
+      var last = merged[merged.length - 1];
+      if (last && m[0] <= last[1]) last[1] = Math.max(last[1], m[1]);
+      else merged.push(m.slice());
+    });
+    var out = "", pos = 0;
+    merged.forEach(function(m){
+      out += esc(text.slice(pos, m[0])) + '<mark class="hl">' + esc(text.slice(m[0], m[1])) + '</mark>';
+      pos = m[1];
+    });
+    return out + esc(text.slice(pos));
+  }
+
+  function setHits(n){
+    var el = document.getElementById("hits");
+    if (!el) return;
+    var wrap = el.parentNode;
+    if (n < 0){ el.hidden = true; wrap.classList.remove("has-hits"); return; }
+    el.hidden = false;
+    el.textContent = n + " 条";
+    wrap.classList.add("has-hits");
+  }
+
   function textMatch(s){
     if (!query) return true;
     var hay = (s.title + " " + s.url + " " + (s.category||"") + " " + (s.sub||"") + " " + (s.tags||[]).join(" ")).toLowerCase();
@@ -1514,7 +1625,7 @@
       'target="_blank" rel="noopener noreferrer" ' +
       'style="--c:' + p[0] + ';--bgc:' + p[1] + '" title="' + esc(s.title) + '">' +
       '<span class="ico">' + esc(initial(s.title)) + '</span>' +
-      '<span class="meta"><span class="t">' + esc(s.title) + '</span>' +
+      '<span class="meta"><span class="t">' + hl(s.title) + '</span>' +
       '<span class="ctag">' + esc(s.category || "未分类") + '</span></span>' +
       '<span class="acts">' +
         '<span class="act fav' + (fav ? " on" : "") + '" data-fav="' + esc(s.id) + '" role="button" tabindex="-1" ' +
@@ -1531,10 +1642,12 @@
     // 「常用」单独一栏：只列出被收藏的条目
     if (activeCat === "常用") {
       var fav = favSites().filter(textMatch);
+      setHits(query ? fav.length : -1);
       if (!fav.length){
         app.innerHTML = '<div class="empty"><div class="big">☆</div>' +
           '<p>' + (query ? '常用里没有匹配「' + esc(query) + '」的条目' : '常用还是空的') + '</p>' +
-          '<p style="margin-top:8px">把鼠标移到任意书签上，点右上角的 <code>☆</code> 就能收进这里。</p></div>';
+          '<p style="margin-top:8px">把鼠标移到任意书签上，点右上角的 <code>☆</code> 就能收进这里。</p>' +
+          (query ? '<p style="margin-top:14px"><button type="button" class="btn clear-q">清除搜索</button></p>' : '') + '</div>';
         return;
       }
       app.innerHTML = '<section class="group fav-group" data-cat="常用">' +
@@ -1546,11 +1659,13 @@
     }
 
     var list = sites.filter(match);
+    setHits(query ? list.length : -1);
 
     if (!list.length){
       app.innerHTML = '<div class="empty"><div class="big">🔍</div>' +
         '<p>' + (query ? '没有匹配「' + esc(query) + '」的条目' : '这个分类还没有条目') + '</p>' +
-        '<p style="margin-top:8px">点右上角 <code>＋ 添加</code>，或 <code>导入书签</code> 一次性搬进来。</p></div>';
+        '<p style="margin-top:8px">点右上角 <code>＋ 添加</code>，或 <code>导入书签</code> 一次性搬进来。</p>' +
+        (query ? '<p style="margin-top:14px"><button type="button" class="btn clear-q">清除搜索</button></p>' : '') + '</div>';
       return;
     }
 
@@ -1623,6 +1738,13 @@
   /* ============ 事件 ============ */
   var app = document.getElementById("app");
   app.addEventListener("click", function(e){
+    var cq = e.target.closest(".clear-q");
+    if (cq){
+      e.preventDefault();
+      var se = document.getElementById("search");
+      se.value = ""; query = ""; render(); se.focus();
+      return;
+    }
     var b = e.target.closest(".act[data-edit], .act[data-del], .act[data-fav]");
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
@@ -1853,6 +1975,8 @@
   var dLineEl = document.getElementById("dLine");
   var dMoreEl = document.getElementById("dMore");
   var dPickEl = document.getElementById("dPick");
+  var dPrevEl = document.getElementById("dPrev");
+  var dNextEl = document.getElementById("dNext");
   var dFrameEl = document.getElementById("dFrame");
   var dRawEl = document.getElementById("dRaw");
   var dDotEl = document.getElementById("dDot");
@@ -1968,12 +2092,33 @@
       });
   }
 
+  /* 日报条目（不含周报）；清单按新到旧排列：下标越大越早 */
+  function dailyItems(){
+    return (DIG.items || []).filter(function(x){ return x.kind !== "week"; });
+  }
+  function syncDigestStep(){
+    var arr = dailyItems(), cur = dPickEl.value, i = -1;
+    arr.forEach(function(it, k){ if (it.d === cur) i = k; });
+    if (dPrevEl) dPrevEl.disabled = !(i >= 0 && i + 1 < arr.length);  // 上一期 = 更早
+    if (dNextEl) dNextEl.disabled = !(i > 0);                          // 下一期 = 更新
+  }
+  function stepDigest(dir){
+    var arr = dailyItems(), cur = dPickEl.value, i = -1;
+    arr.forEach(function(it, k){ if (it.d === cur) i = k; });
+    var j = i < 0 ? 0 : i + dir;
+    if (j < 0 || j >= arr.length) return;
+    dPickEl.setAttribute("data-user", "1");
+    showDigest(arr[j].d);
+  }
+
   function showDigest(d){
     if (!d) return;
     var u = digestUrl(d);
     dFrameEl.src = u;
     dRawEl.href = u;
     dPickEl.value = d;
+    remember("bm.digest.last", d);
+    syncDigestStep();
   }
 
   function openDrawer(){
@@ -1982,7 +2127,12 @@
     closeWeeklyDrawer();
     document.body.classList.add("drawer-open");
     document.getElementById("drawer").setAttribute("aria-hidden", "false");
-    if (DIG.latest) { showDigest(dPickEl.value || DIG.latest); return; }
+    if (DIG.latest) {
+      // 优先续上次看到的那期；它不在清单里才回到最新一期
+      var arr = dailyItems(), last = recall("bm.digest.last");
+      var pick = (last && arr.some(function(it){ return it.d === last; })) ? last : (dPickEl.value || DIG.latest);
+      showDigest(pick); return;
+    }
     // 清单还没到手（刚打开页面就点），等它一下
     loadDigestList().then(function(){
       if (DIG.latest) { showDigest(DIG.latest); }
@@ -2002,6 +2152,8 @@
   document.getElementById("dClose").onclick = closeDrawer;
   document.getElementById("dMask").onclick = closeDrawer;
   dPickEl.onchange = function(){ dPickEl.setAttribute("data-user", "1"); showDigest(dPickEl.value); };
+  if (dPrevEl) dPrevEl.onclick = function(){ stepDigest(1); };
+  if (dNextEl) dNextEl.onclick = function(){ stepDigest(-1); };
 
   /* ============ 每周近代史研究综述（同日报清单，筛 kind=week） ============ */
   var weeklyEl    = document.getElementById("weekly");
@@ -2009,6 +2161,8 @@
   var wLineEl     = document.getElementById("wLine");
   var wMoreEl     = document.getElementById("wMore");
   var wPickEl     = document.getElementById("wPick");
+  var wPrevEl    = document.getElementById("wPrev");
+  var wNextEl    = document.getElementById("wNext");
   var wFrameEl    = document.getElementById("wFrame");
   var wRawEl      = document.getElementById("wRaw");
   var wDotEl      = document.getElementById("wDot");
@@ -2080,6 +2234,21 @@
     }
   }
 
+  function syncWeeklyStep(){
+    var arr = WEEK.items || [], cur = wPickEl.value, i = -1;
+    arr.forEach(function(it, k){ if (it.d === cur) i = k; });
+    if (wPrevEl) wPrevEl.disabled = !(i >= 0 && i + 1 < arr.length);  // 上一期 = 更早
+    if (wNextEl) wNextEl.disabled = !(i > 0);                          // 下一期 = 更新
+  }
+  function stepWeekly(dir){
+    var arr = WEEK.items || [], cur = wPickEl.value, i = -1;
+    arr.forEach(function(it, k){ if (it.d === cur) i = k; });
+    var j = i < 0 ? 0 : i + dir;
+    if (j < 0 || j >= arr.length) return;
+    wPickEl.setAttribute("data-user", "1");
+    showWeekly(arr[j].d);
+  }
+
   function showWeekly(d){
     if (!d) return;
     var u = digestUrl(d);
@@ -2087,6 +2256,8 @@
     wRawEl.href = u;
     wPickEl.value = d;
     wDotEl.hidden = true;       // 看过就不闪了
+    remember("bm.weekly.last", d);
+    syncWeeklyStep();
   }
 
   function openWeeklyDrawer(){
@@ -2095,7 +2266,11 @@
     closeDrawer();
     document.body.classList.add("weekly-open");
     document.getElementById("wDrawer").setAttribute("aria-hidden", "false");
-    if (WEEK.latest) { showWeekly(wPickEl.value || WEEK.latest); return; }
+    if (WEEK.latest) {
+      var arr = WEEK.items || [], last = recall("bm.weekly.last");
+      var pick = (last && arr.some(function(it){ return it.d === last; })) ? last : (wPickEl.value || WEEK.latest);
+      showWeekly(pick); return;
+    }
     loadDigestList().then(function(){
       if (WEEK.latest) showWeekly(WEEK.latest);
       else { closeWeeklyDrawer(); toast("没找到周报：检查工作台 data\\frontier 的 2026-Wxx.html"); }
@@ -2114,6 +2289,8 @@
   document.getElementById("wClose").onclick = closeWeeklyDrawer;
   document.getElementById("wMask").onclick = closeWeeklyDrawer;
   wPickEl.onchange = function(){ wPickEl.setAttribute("data-user", "1"); showWeekly(wPickEl.value); };
+  if (wPrevEl) wPrevEl.onclick = function(){ stepWeekly(1); };
+  if (wNextEl) wNextEl.onclick = function(){ stepWeekly(-1); };
 
   var searchEl = document.getElementById("search");
   var searchTimer;
@@ -2179,6 +2356,10 @@
     });
     menu.addEventListener("click", function(e){
       if (e.target.closest(".more-item")) closeMore();
+      var it = e.target.closest(".only-narrow");
+      if (!it) return;
+      var tgt = document.getElementById(it.getAttribute("data-for"));
+      if (tgt) tgt.click();
     });
     document.addEventListener("keydown", function(e){
       if (e.key === "Escape" && !menu.hidden){ closeMore(); e.stopPropagation(); }
@@ -2608,9 +2789,10 @@
   }
 
   function palOpen(){
-    palLoad(); bgLoad();
+    palLoad(); bgLoad(); themeLoad();
     palBackup = palPicks.slice();
-    palBgBackup = {color:palBg.color, image:palBg.image};
+    palBgBackup = {color:palBg.color, image:palBg.image, theme:palTheme};
+    document.getElementById("palDark").checked = palTheme === "dark";
     palRender(); bgRender();
     palApply(palPicks, false); bgApply(false);
     palMask.classList.add("open");
@@ -2619,7 +2801,12 @@
   function palClose(restore){
     if (restore && palBackup){
       palPicks = palBackup.slice(); palApply(palPicks, false);
-      if (palBgBackup){ palBg.color = palBgBackup.color; palBg.image = palBgBackup.image; bgApply(false); }
+      if (palBgBackup){
+        palBg.color = palBgBackup.color; palBg.image = palBgBackup.image;
+        palTheme = palBgBackup.theme || "";
+        document.getElementById("palDark").checked = palTheme === "dark";
+        bgApply(false);
+      }
     }
     palBackup = null; palBgBackup = null;
     palMask.classList.remove("open");
@@ -2628,7 +2815,7 @@
   document.getElementById("btnPalette").onclick = palOpen;
   document.getElementById("palCancel").onclick = function(){ palClose(true); };
   document.getElementById("palApply").onclick = function(){
-    palApply(palPicks, true); bgApply(true);
+    palApply(palPicks, true); themeSave(); bgApply(true);
     var names = palPicks.map(palName), parts = [];
     if (names.length) parts.push(names.join(" · "));
     if (palBg.color || palBg.image) parts.push("背景已设置");
@@ -2638,9 +2825,14 @@
   };
   document.getElementById("palReset").onclick = function(){
     palPicks = [];
-    palBg.color = ""; palBg.image = "";
+    palBg.color = ""; palBg.image = ""; palTheme = "";
+    document.getElementById("palDark").checked = false;
     palApply(palPicks, false); bgApply(false);
     palRender(); bgRender();
+  };
+  document.getElementById("palDark").onchange = function(){
+    palTheme = this.checked ? "dark" : "";
+    bgApply(false); bgRender();
   };
   palMask.addEventListener("click", function(e){ if (e.target === palMask) palClose(true); });
   palSlotsEl.addEventListener("click", function(e){
@@ -2686,6 +2878,20 @@
     if (im === "mist") return "radial-gradient(760px 420px at 8% -6%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 72%), radial-gradient(680px 380px at 96% 8%, color-mix(in srgb, var(--accent2) 15%, transparent), transparent 70%)";
     return "";
   }
+  /* ---------- 深色模式（与配色、背景分开存） ---------- */
+  var THEME_KEY = "bm.theme.v1";
+  var DARK_BG = "#1b1e24";
+  var palTheme = "";
+  function themeLoad(){
+    try { palTheme = localStorage.getItem(THEME_KEY) === "dark" ? "dark" : ""; } catch(e){ palTheme = ""; }
+  }
+  function themeSave(){
+    try {
+      if (palTheme === "dark") localStorage.setItem(THEME_KEY, "dark");
+      else localStorage.removeItem(THEME_KEY);
+    } catch(e){}
+  }
+
   function bgLoad(){
     var o = {};
     try { o = JSON.parse(localStorage.getItem(BG_KEY) || "{}") || {}; } catch(e){}
@@ -2697,9 +2903,12 @@
   }
   function bgApply(save){
     var root = document.documentElement;
-    var c = palBg.color || BG_DEF;
-    var rgb = palHex(c), dark = bgDark(c), pat = bgPattern();
-    if (palBg.color){
+    var darkTheme = palTheme === "dark";
+    // 深色模式下：没挑背景色、或挑的是浅色，都走默认深底；否则用所选颜色
+    var c = palBg.color && (!darkTheme || bgDark(palBg.color)) ? palBg.color
+          : (darkTheme ? DARK_BG : BG_DEF);
+    var rgb = palHex(c), dark = darkTheme || bgDark(c), pat = bgPattern();
+    if (palBg.color || darkTheme){
       root.style.setProperty("--bg", c);
       root.style.setProperty("--topbar-bg", "rgba(" + rgb.join(",") + ",.9)");
       root.style.setProperty("--daily-bg", "linear-gradient(180deg, color-mix(in srgb, var(--bg) 55%, #fff), var(--bg))");
@@ -2731,6 +2940,7 @@
                        "--tag-ink","--tag-bg","--tag-line"];
       if (!palBg.color) lightKeys.push("--daily-bg");
       lightKeys.forEach(function(k){ root.style.removeProperty(k); });
+      if (!palTheme) { root.style.removeProperty("--bg"); root.style.removeProperty("--topbar-bg"); }
       document.body.classList.remove("bg-dark");
     }
     if (save){
@@ -2741,10 +2951,11 @@
         if (o.color || o.image) localStorage.setItem(BG_KEY, JSON.stringify(o));
         else localStorage.removeItem(BG_KEY);
       } catch(e){}
+      themeSave();
     }
   }
   function bgRender(){
-    var c = palBg.color || BG_DEF;
+    var c = palBg.color || (palTheme === "dark" ? DARK_BG : BG_DEF);
     document.getElementById("palBgColor").value = c;
     document.getElementById("palBgHex").value = c;
     [].forEach.call(document.querySelectorAll("#palBgSwatches .pal-bg-sw"), function(b){
@@ -2803,6 +3014,7 @@
   palLoad();
   palApply(palPicks, false);
   bgLoad();
+  themeLoad();
   bgApply(false);
   load();
   lastSig = sigOf(seedSites);
