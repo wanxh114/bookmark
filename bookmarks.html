@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html data-snap="1798327703563610200-556565-395" lang="zh-CN">
+<html data-snap="1798350576742577100-556565-395" lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2020,72 +2020,122 @@ mark.hl{background:color-mix(in srgb, var(--accent) 20%, transparent);color:inhe
   function updateDigestBar(){
     if (!DIG.ok || !DIG.latest) { dailyEl.hidden = true; return; }
     dailyEl.hidden = false;
-    dDateEl.textContent = fmtDate(DIG.latest);
-    var isToday = DIG.latest === todayStr();
+    var latest = DIG.latest;
+    var isToday = latest === todayStr();
+    dDateEl.textContent = fmtDate(latest);
     dDotEl.hidden = !isToday;
     dMoreEl.disabled = false;
-    var same = dDateEl.getAttribute("data-d") === DIG.latest;
-    dDateEl.setAttribute("data-d", DIG.latest);
-    if (!isToday) {
-      dLineEl.textContent = "今日一期还没生成（定时任务每天 07:30 跑），下面是最近一期";
-      return;
-    }
-    if (same && dLineEl.getAttribute("data-loaded") === "1") return;
-    dLineEl.removeAttribute("data-loaded");
-    dLineEl.textContent = "正在读取提要…";
-    peekDigest(DIG.latest).then(function(p){
-      if (DIG.latest !== dDateEl.getAttribute("data-d")) return;
+    var changed = dDateEl.getAttribute("data-d") !== latest;
+    if (changed) {
+      dDateEl.setAttribute("data-d", latest);
+      dLineEl.removeAttribute("data-loaded");
+      dLineEl.textContent = "正在读取提要…";
+    } else if (dLineEl.getAttribute("data-loaded") === "1") return;
+    peekDigest(latest).then(function(p){
+      if (DIG.latest !== latest || dDateEl.getAttribute("data-d") !== latest) return;
       dLineEl.setAttribute("data-loaded", "1");
       dLineEl.textContent = p.first
         ? (p.n ? "今日要点 " + p.n + " 条 · " : "") + p.first
         : (p.n ? "今日要点 " + p.n + " 条" : "点开看全文");
+    }).catch(function(){
+      if (DIG.latest !== latest) return;
+      dLineEl.setAttribute("data-loaded", "1");
+      dLineEl.textContent = "点开看全文";
     });
   }
 
   var prevLatest = "";
-  function applyDigestList(d){
-      DIG = d || {ok: false};
-      updateDigestBar();
-      // 同一份清单顺带喂给周报栏目（筛 kind=week），不重复请求
-      if (typeof applyWeeklyList === "function") applyWeeklyList(d);
-      var opts = (DIG.items || []).slice(0, 40).map(function(it){
-        return '<option value="' + esc(it.d) + '">' + esc(fmtDate(it.d)) + (it.kind === "week" ? " · 周报" : "") + "</option>";
-      }).join("");
+  var digSig = "";
+  var digBusy = false;
+  var digShown = "";
+  var digShownStatic = null;
+
+  // 先确认新一期正文已可读，避免索引先到、正文没到时 iframe 变空白
+  function digestAvailable(d){
+    return fetch(digestUrl(d), {cache: "no-store"})
+      .then(function(r){ return r.ok ? r.text() : ""; })
+      .then(function(html){ return !!html && html.length > 200 && /<body[\s>]/i.test(html); })
+      .catch(function(){ return false; });
+  }
+
+  function fillDigestOptions(){
+    var opts = (DIG.items || []).slice(0, 40).map(function(it){
+      return '<option value="' + esc(it.d) + '">' + esc(fmtDate(it.d)) + (it.kind === "week" ? " · 周报" : "") + "</option>";
+    }).join("");
+    if (dPickEl.getAttribute("data-opts") !== opts) {
       dPickEl.innerHTML = opts;
+      dPickEl.setAttribute("data-opts", opts);
+    }
+    if (dPickEl.value && !Array.prototype.some.call(dPickEl.options, function(o){ return o.value === dPickEl.value; })) {
+      dPickEl.value = DIG.latest || "";
+    }
+  }
 
-      var fresh = DIG.latest || "";
-      var newIssue = !!fresh && fresh !== prevLatest;
-      prevLatest = fresh;
-      if (!fresh) return;
+  function commitDigestList(d, staticMode){
+    // 清单无效：保持当前显示，不隐藏日报栏、不清空下拉、不重载 iframe
+    if (!d || !d.ok || !d.latest || !Array.isArray(d.items) || !d.items.length) return Promise.resolve(false);
+    var fresh = d.latest;
+    var sig = fresh + "|" + d.items.length + "|" + (d.items[0] && d.items[0].d || "");
+    // 同一份清单：不做任何 DOM 更新，避免重复切换与闪烁
+    if (sig === digSig && staticMode === DIG_STATIC) return Promise.resolve(false);
+    // 接口临时故障或静态清单滞后时，不允许回退到更早的一期
+    if (DIG.ok && DIG.latest && fresh < DIG.latest) return Promise.resolve(false);
+    var isNewIssue = !DIG.ok || !DIG.latest || fresh !== DIG.latest;
+    DIG_STATIC = staticMode;
 
-      // 出新一期就重新跟随；用户自己挑过日期的，尊重他的选择
-      if (newIssue) dPickEl.removeAttribute("data-user");
-      var following = dPickEl.getAttribute("data-user") !== "1";
-      if (following) dPickEl.value = fresh;
+    if (!isNewIssue) {
+      // 只是补齐旧期：更新数据，但不打断当前正在看的内容
+      DIG = d; digSig = sig; prevLatest = fresh;
+      updateDigestBar();
+      fillDigestOptions();
+      if (typeof applyWeeklyList === "function") applyWeeklyList(d);
+      syncDigestStep();
+      return Promise.resolve(false);
+    }
 
-      var open = document.body.classList.contains("drawer-open");
-      // 抽屉开着：没内容就补，或者正跟随时碰上换期就跟过去
-      if (open && (newIssue ? following : !dFrameEl.getAttribute("src"))) {
-        showDigest(dPickEl.value || fresh);
-      }
+    // 新一期：正文可读才整体切换，否则保留旧显示、下次轮询再试
+    return digestAvailable(fresh).then(function(ok){
+      if (!ok) return false;
+      DIG = d; digSig = sig; prevLatest = fresh;
+      updateDigestBar();
+      fillDigestOptions();
+      if (typeof applyWeeklyList === "function") applyWeeklyList(d);
+      // 出新的一期：解除历史选期，下拉与抽屉自动跟随最新一期
+      dPickEl.removeAttribute("data-user");
+      dPickEl.value = fresh;
+      remember("bm.digest.last", fresh);
+      remember("bm.digest.epoch", fresh);
+      if (document.body.classList.contains("drawer-open")) showDigest(fresh);
+      syncDigestStep();
+      return true;
+    }).catch(function(){ return false; });
+  }
+
+  function applyDigestList(d){
+    return commitDigestList(d, DIG_STATIC);
   }
 
   function loadDigestList(){
     if (!LIVE) {
-      dailyEl.hidden = true;
       document.getElementById("btnDigest").title = "日报要从书签主页（本地服务）或已发布的静态清单才能读";
-      return;
+      return fetch("digests/index.json", {cache: "no-store"})
+        .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function(d){ return commitDigestList(d, true); })
+        .catch(function(){ return false; });
     }
+    if (digBusy) return Promise.resolve(false);
+    digBusy = true;
     return fetch("api/digests", {cache: "no-store"})
       .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function(d){ DIG_STATIC = false; applyDigestList(d); })
+      .then(function(d){ return commitDigestList(d, false); })
       .catch(function(){
         // 线上静态版没有 api，读随页面一起发布的 digests/index.json
         return fetch("digests/index.json", {cache: "no-store"})
           .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-          .then(function(d){ DIG_STATIC = true; applyDigestList(d); })
-          .catch(function(){ dailyEl.hidden = true; });
-      });
+          .then(function(d){ return commitDigestList(d, true); });
+      })
+      .catch(function(){ return false; })   // 更新失败：保持当前显示
+      .then(function(ok){ digBusy = false; return ok; }, function(){ digBusy = false; return false; });
   }
 
   /* 日报条目（不含周报）；清单按新到旧排列：下标越大越早 */
@@ -2110,10 +2160,16 @@ mark.hl{background:color-mix(in srgb, var(--accent) 20%, transparent);color:inhe
   function showDigest(d){
     if (!d) return;
     var u = digestUrl(d);
+    // 同一期、同一模式已在展示：不重复加载 iframe，避免闪烁与重复切换
+    if (digShown === d && digShownStatic === DIG_STATIC &&
+        dFrameEl.getAttribute("src") === u && dPickEl.value === d) return;
     dFrameEl.src = u;
     dRawEl.href = u;
     dPickEl.value = d;
+    digShown = d;
+    digShownStatic = DIG_STATIC;
     remember("bm.digest.last", d);
+    remember("bm.digest.epoch", DIG.latest);
     syncDigestStep();
   }
 
@@ -2124,9 +2180,12 @@ mark.hl{background:color-mix(in srgb, var(--accent) 20%, transparent);color:inhe
     document.body.classList.add("drawer-open");
     document.getElementById("drawer").setAttribute("aria-hidden", "false");
     if (DIG.latest) {
-      // 优先续上次看到的那期；它不在清单里才回到最新一期
-      var arr = dailyItems(), last = recall("bm.digest.last");
-      var pick = (last && arr.some(function(it){ return it.d === last; })) ? last : (dPickEl.value || DIG.latest);
+      var arr = dailyItems(), last = recall("bm.digest.last"), epoch = recall("bm.digest.epoch");
+      var manual = dPickEl.getAttribute("data-user") === "1" ? dPickEl.value : "";
+      var pick = DIG.latest;
+      if (manual && arr.some(function(it){ return it.d === manual; })) pick = manual;
+      // 上次的选择属于同一批清单才续看；出了新一期一律自动跟随最新
+      else if (last && arr.some(function(it){ return it.d === last; }) && (!epoch || epoch >= DIG.latest)) pick = last;
       showDigest(pick); return;
     }
     // 清单还没到手（刚打开页面就点），等它一下
@@ -3014,8 +3073,8 @@ mark.hl{background:color-mix(in srgb, var(--accent) 20%, transparent);color:inhe
   render();
   startSync();
   loadDigestList();
-  // 日报目录每 60 秒看一次（定时任务出新一期后 1 分钟内就跟上；页面在后台时先歇着）
-  setInterval(function(){ if (!document.hidden) loadDigestList(); }, 60 * 1000);
+  // 日报目录每 30 秒看一次（定时任务出新一期后自动切到最新；页面在后台时先歇着）
+  setInterval(function(){ if (!document.hidden) loadDigestList(); }, 30 * 1000);
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) loadDigestList(); });
 })();
 </script>
